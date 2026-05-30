@@ -1,9 +1,38 @@
 package org.example.kmp
 
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.native.NativeSqliteDriver
+import platform.AVFAudio.AVAudioPlayer
+import platform.Foundation.NSBundle
 import platform.UIKit.UIDevice
+import platform.UIKit.UIImpactFeedbackGenerator
+import platform.UIKit.UIImpactFeedbackStyle
 
 class IOSPlatform: Platform {
     override val name: String = UIDevice.currentDevice.systemName() + " " + UIDevice.currentDevice.systemVersion
 }
 
+actual fun triggerHaptic() {
+    val generator = UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleHeavy)
+    generator.prepare()
+    generator.impactOccurred()
+}
+
+actual fun playSound(name: String) {
+    try {
+        val url = NSBundle.mainBundle.URLForResource(name, "mp3") ?: return
+        val player = AVAudioPlayer(contentsOf = url, error = null)
+        player?.play()
+    } catch (_: Exception) {
+    }
+}
+
+actual fun createSqlDriver(): SqlDriver {
+    return NativeSqliteDriver(
+        schema = org.example.kmp.db.ProudUtilityDatabase.Schema,
+        name = "proudutility.db"
+    )
+}
+
+@Composable
 actual fun getPlatform(): Platform = IOSPlatform()
