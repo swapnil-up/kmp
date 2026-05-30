@@ -6,10 +6,6 @@ interface Platform {
     val name: String
 }
 
-object DeviceBackHandler {
-    var onBackPressed: (() -> Unit)? = null
-}
-
 expect fun getPlatform(): Platform
 
 expect fun createSqlDriver(): SqlDriver

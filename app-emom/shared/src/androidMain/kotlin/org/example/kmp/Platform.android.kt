@@ -16,20 +16,22 @@ class AndroidPlatform : Platform {
 
 @SuppressLint("StaticFieldLeak")
 object AndroidContext {
-    lateinit var appContext: Context
+    private var _appContext: Context? = null
+    fun init(context: Context) { _appContext = context }
+    val appContext: Context? get() = _appContext
 }
 
 actual fun createSqlDriver(): SqlDriver {
     return AndroidSqliteDriver(
         schema = org.example.kmp.db.ProudUtilityDatabase.Schema,
-        context = AndroidContext.appContext,
+        context = AndroidContext.appContext ?: error("AndroidContext not initialized"),
         name = "proudutility.db"
     )
 }
 
 actual fun triggerHaptic() {
     try {
-        val context = AndroidContext.appContext
+        val context = AndroidContext.appContext ?: return
         val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             ?: if (Build.VERSION.SDK_INT >= 31) {
                 val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
@@ -43,7 +45,8 @@ actual fun triggerHaptic() {
                 v.vibrate(300)
             }
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        println("triggerHaptic failed: ${e.message}")
     }
 }
 
@@ -51,7 +54,7 @@ private val activePlayers = mutableListOf<MediaPlayer>()
 
 actual fun playSound(name: String) {
     try {
-        val context = AndroidContext.appContext
+        val context = AndroidContext.appContext ?: return
         val id = context.resources.getIdentifier(name, "raw", context.packageName)
         if (id != 0) {
             val player = MediaPlayer.create(context, id)
@@ -62,7 +65,8 @@ actual fun playSound(name: String) {
             activePlayers.add(player)
             player?.start()
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        println("playSound failed: ${e.message}")
     }
 }
 

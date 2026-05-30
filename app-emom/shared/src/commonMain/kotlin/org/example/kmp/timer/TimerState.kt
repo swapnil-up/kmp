@@ -15,6 +15,18 @@ sealed interface TimerState {
             }
         val totalRounds: Int
             get() = (totalDurationSeconds / 60).toInt()
+        val displayText: String
+            get() = when (alertStep) {
+                0 -> "GO!"
+                1 -> "1"
+                2 -> "2"
+                3 -> "3"
+                else -> {
+                    val mins = totalSecondsRemaining / 60
+                    val secs = totalSecondsRemaining % 60
+                    "${mins}:${"%02d".format(secs)}"
+                }
+            }
     }
     data class Finished(val message: String) : TimerState
 }

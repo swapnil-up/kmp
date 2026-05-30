@@ -1,19 +1,31 @@
 package org.example.kmp.timer
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.example.kmp.DeviceBackHandler
 import org.example.kmp.triggerHaptic
 
 @Composable
@@ -22,12 +34,12 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
     var showExitDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(state) {
-        DeviceBackHandler.onBackPressed = if (state is TimerState.Idle) {
+        BackPressHandler.onBackPressed = if (state is TimerState.Idle) {
             null
         } else {
             { showExitDialog = true }
         }
-        onDispose { DeviceBackHandler.onBackPressed = null }
+        onDispose { BackPressHandler.onBackPressed = null }
     }
 
     if (showExitDialog) {
@@ -49,26 +61,30 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
 
     Box(modifier = Modifier.fillMaxSize().safeContentPadding()) {
         if (state !is TimerState.Idle) {
-            TextButton(
+            IconButton(
                 onClick = {
                     triggerHaptic()
                     showExitDialog = true
                 },
-                modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(12.dp)
+                    .semantics { contentDescription = "Back" }
             ) {
-                Text("\u2190", fontSize = 24.sp)
+                BackArrowIcon()
             }
         }
 
         AnimatedContent(
             targetState = state,
+            transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(150)) },
             label = "timer",
             modifier = Modifier.fillMaxSize()
         ) { current ->
             when (current) {
                 is TimerState.Idle -> IdleContent(viewModel)
                 is TimerState.Starting -> StartingContent(current.count)
-                is TimerState.Running -> RunningContent(viewModel, current)
+                is TimerState.Running -> RunningContent(current)
                 is TimerState.Finished -> FinishedContent(current)
             }
         }
@@ -80,15 +96,43 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                     triggerHaptic()
                     viewModel.addExtraRound()
                 },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp)
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 32.dp)
             )
         }
     }
 }
 
 @Composable
+private fun BackArrowIcon() {
+    Canvas(modifier = Modifier.size(28.dp)) {
+        val stroke = 2.5f * density
+        val gap = 7f * density
+        val h = size.height
+        val cx = size.width / 2f
+
+        drawLine(
+            color = Color.Gray,
+            start = androidx.compose.ui.geometry.Offset(cx, gap),
+            end = androidx.compose.ui.geometry.Offset(gap, h / 2f),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+        drawLine(
+            color = Color.Gray,
+            start = androidx.compose.ui.geometry.Offset(gap, h / 2f),
+            end = androidx.compose.ui.geometry.Offset(cx, h - gap),
+            strokeWidth = stroke,
+            cap = androidx.compose.ui.graphics.StrokeCap.Round
+        )
+    }
+}
+
+// ── Idle ──────────────────────────────────────────────────────────────────
+
+@Composable
 private fun IdleContent(viewModel: FlowTimerViewModel) {
     var minutes by remember { mutableStateOf(viewModel.durationMinutes.toString()) }
+    val onSurface = MaterialTheme.colorScheme.onSurface
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -97,9 +141,10 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
     ) {
         Text(
             text = "EMOM",
-            fontSize = 14.sp,
+            fontSize = 13.sp,
             letterSpacing = 4.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = onSurface.copy(alpha = 0.35f)
         )
 
         Spacer(Modifier.height(24.dp))
@@ -112,18 +157,23 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
                 val n = filtered.toIntOrNull()
                 if (n != null && n in 1..99) viewModel.setDuration(n)
             },
-            label = { Text("Minutes") },
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             textStyle = LocalTextStyle.current.copy(
-                fontSize = 48.sp,
+                fontSize = 56.sp,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                color = onSurface
             ),
-            modifier = Modifier.width(200.dp)
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedBorderColor = onSurface.copy(alpha = 0.12f),
+                focusedBorderColor = onSurface.copy(alpha = 0.3f),
+                cursorColor = onSurface.copy(alpha = 0.5f)
+            ),
+            modifier = Modifier.width(180.dp)
         )
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(20.dp))
 
         Button(
             onClick = {
@@ -132,27 +182,52 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
                 if (n != null && n in 1..99) viewModel.setDuration(n)
                 viewModel.start()
             },
-            modifier = Modifier.height(56.dp).width(200.dp)
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = onSurface,
+                contentColor = MaterialTheme.colorScheme.background
+            ),
+            modifier = Modifier.height(52.dp).width(180.dp)
         ) {
-            Text("START", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("START", fontSize = 15.sp, fontWeight = FontWeight(600), letterSpacing = 1.sp)
         }
 
         Spacer(Modifier.weight(1f))
 
-        TextButton(
-            onClick = {
+        ThemeSelector(
+            current = viewModel.themeMode,
+            onSelect = {
                 triggerHaptic()
                 viewModel.toggleTheme()
             },
             modifier = Modifier.padding(bottom = 16.dp)
-        ) {
-            Text(
-                text = viewModel.themeMode.name,
-                fontSize = 12.sp
+        )
+    }
+}
+
+@Composable
+private fun ThemeSelector(current: ThemeMode, onSelect: () -> Unit, modifier: Modifier = Modifier) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            val isActive = mode == current
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(if (isActive) onSurface.copy(alpha = 0.6f) else onSurface.copy(alpha = 0.15f))
+                    .clickable { onSelect() }
             )
         }
     }
 }
+
+// ── Starting ──────────────────────────────────────────────────────────────
 
 @Composable
 private fun StartingContent(count: Int) {
@@ -164,70 +239,75 @@ private fun StartingContent(count: Int) {
             text = count.toString(),
             fontSize = 160.sp,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onBackground
         )
     }
 }
 
-@Composable
-private fun RunningContent(viewModel: FlowTimerViewModel, state: TimerState.Running) {
-    val displayText = if (state.alertStep != null) {
-        when (state.alertStep) {
-            0 -> "GO!"
-            1 -> "1"
-            2 -> "2"
-            3 -> "3"
-            else -> ""
-        }
-    } else {
-        val mins = state.totalSecondsRemaining / 60
-        val secs = state.totalSecondsRemaining % 60
-        "${mins}:${"%02d".format(secs)}"
-    }
+// ── Running ───────────────────────────────────────────────────────────────
 
-    val fontSize = if (state.alertStep != null) 120.sp else 96.sp
+@Composable
+private fun RunningContent(state: TimerState.Running) {
+    val isAlert = state.alertStep != null
+    val displaySize = if (isAlert) 128.sp else 96.sp
+    val onBg = MaterialTheme.colorScheme.onBackground
 
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Spacer(Modifier.weight(1f))
+
         Text(
-            text = if (state.alertStep == 0) "GO!" else "EMOM",
-            fontSize = 14.sp,
-            letterSpacing = 4.sp,
-            fontWeight = FontWeight.Medium
+            text = state.displayText,
+            fontSize = displaySize,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            color = if (state.alertStep == 0) MaterialTheme.colorScheme.primary else onBg,
+            lineHeight = displaySize
         )
 
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = displayText,
-            fontSize = fontSize,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-            lineHeight = fontSize
-        )
-
-        Spacer(Modifier.height(12.dp))
-
-        Text(
             text = "${state.currentRound} / ${state.totalRounds}",
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            color = onBg.copy(alpha = 0.4f)
         )
+
+        Spacer(Modifier.weight(1f))
     }
 }
+
+// ── Add Round ─────────────────────────────────────────────────────────────
 
 @Composable
 private fun AddRoundButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClick, modifier = modifier) {
-        Text("+ add minute", fontSize = 14.sp)
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    TextButton(
+        onClick = onClick,
+        modifier = modifier,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        Text(
+            "+ add minute",
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Medium,
+            color = onSurface.copy(alpha = 0.45f)
+        )
     }
 }
 
+// ── Finished ──────────────────────────────────────────────────────────────
+
 @Composable
 private fun FinishedContent(state: TimerState.Finished) {
+    val onBg = MaterialTheme.colorScheme.onBackground
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -237,16 +317,18 @@ private fun FinishedContent(state: TimerState.Finished) {
             text = "DONE",
             fontSize = 14.sp,
             letterSpacing = 4.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = onBg.copy(alpha = 0.35f)
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
 
         Text(
             text = state.message,
-            fontSize = 40.sp,
+            fontSize = 36.sp,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            color = onBg
         )
     }
 }

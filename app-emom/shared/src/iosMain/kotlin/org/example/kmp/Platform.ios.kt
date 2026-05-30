@@ -28,7 +28,8 @@ actual fun playSound(name: String) {
             activePlayers.add(it)
             it.play()
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
+        println("playSound failed: ${e.message}")
     }
 }
 
