@@ -47,17 +47,31 @@ actual fun triggerHaptic() {
     }
 }
 
+private val activePlayers = mutableListOf<MediaPlayer>()
+
 actual fun playSound(name: String) {
     try {
         val context = AndroidContext.appContext
         val id = context.resources.getIdentifier(name, "raw", context.packageName)
         if (id != 0) {
             val player = MediaPlayer.create(context, id)
-            player?.setOnCompletionListener { it.release() }
+            player?.setOnCompletionListener {
+                it.release()
+                activePlayers.remove(it)
+            }
+            activePlayers.add(player)
             player?.start()
         }
     } catch (_: Exception) {
     }
+}
+
+actual fun stopAllSounds() {
+    activePlayers.forEach { player ->
+        if (player.isPlaying) player.stop()
+        player.release()
+    }
+    activePlayers.clear()
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()

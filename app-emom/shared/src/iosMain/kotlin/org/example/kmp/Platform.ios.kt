@@ -18,13 +18,23 @@ actual fun triggerHaptic() {
     generator.impactOccurred()
 }
 
+private val activePlayers = mutableListOf<AVAudioPlayer>()
+
 actual fun playSound(name: String) {
     try {
         val url = NSBundle.mainBundle.URLForResource(name, "mp3") ?: return
         val player = AVAudioPlayer(contentsOf = url, error = null)
-        player?.play()
+        player?.let {
+            activePlayers.add(it)
+            it.play()
+        }
     } catch (_: Exception) {
     }
+}
+
+actual fun stopAllSounds() {
+    activePlayers.forEach { it.stop() }
+    activePlayers.clear()
 }
 
 actual fun createSqlDriver(): SqlDriver {
@@ -34,5 +44,4 @@ actual fun createSqlDriver(): SqlDriver {
     )
 }
 
-@Composable
 actual fun getPlatform(): Platform = IOSPlatform()

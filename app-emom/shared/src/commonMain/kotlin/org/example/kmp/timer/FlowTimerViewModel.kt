@@ -1,7 +1,11 @@
 package org.example.kmp.timer
 
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.russhwolf.settings.Settings
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -9,7 +13,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import org.example.kmp.playSound
+import org.example.kmp.stopAllSounds
 import org.example.kmp.triggerHaptic
+
+enum class ThemeMode { System, Light, Dark }
 
 class FlowTimerViewModel : ViewModel() {
 
@@ -17,8 +24,23 @@ class FlowTimerViewModel : ViewModel() {
         var currentViewModel: FlowTimerViewModel? = null
     }
 
+    private val settings = Settings()
     private val _state = MutableStateFlow<TimerState>(TimerState.Idle)
     val state: StateFlow<TimerState> = _state.asStateFlow()
+
+    var themeMode: ThemeMode by mutableStateOf(
+        ThemeMode.valueOf(settings.getString("theme_mode", ThemeMode.System.name))
+    )
+        private set
+
+    fun toggleTheme() {
+        themeMode = when (themeMode) {
+            ThemeMode.System -> ThemeMode.Light
+            ThemeMode.Light -> ThemeMode.Dark
+            ThemeMode.Dark -> ThemeMode.System
+        }
+        settings.putString("theme_mode", themeMode.name)
+    }
 
     var durationMinutes: Int = 10
         private set
@@ -124,6 +146,7 @@ class FlowTimerViewModel : ViewModel() {
     fun reset() {
         timerJob?.cancel()
         timerJob = null
+        stopAllSounds()
         _state.value = TimerState.Idle
     }
 }

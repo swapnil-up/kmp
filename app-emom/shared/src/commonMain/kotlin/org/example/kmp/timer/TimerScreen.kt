@@ -13,12 +13,22 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.example.kmp.DeviceBackHandler
 import org.example.kmp.triggerHaptic
 
 @Composable
 fun TimerScreen(viewModel: FlowTimerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showExitDialog by remember { mutableStateOf(false) }
+
+    DisposableEffect(state) {
+        DeviceBackHandler.onBackPressed = if (state is TimerState.Idle) {
+            null
+        } else {
+            { showExitDialog = true }
+        }
+        onDispose { DeviceBackHandler.onBackPressed = null }
+    }
 
     if (showExitDialog) {
         AlertDialog(
@@ -125,6 +135,21 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
             modifier = Modifier.height(56.dp).width(200.dp)
         ) {
             Text("START", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        TextButton(
+            onClick = {
+                triggerHaptic()
+                viewModel.toggleTheme()
+            },
+            modifier = Modifier.padding(bottom = 16.dp)
+        ) {
+            Text(
+                text = viewModel.themeMode.name,
+                fontSize = 12.sp
+            )
         }
     }
 }
