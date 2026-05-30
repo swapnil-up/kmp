@@ -18,13 +18,31 @@ import org.example.kmp.triggerHaptic
 @Composable
 fun TimerScreen(viewModel: FlowTimerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var showExitDialog by remember { mutableStateOf(false) }
+
+    if (showExitDialog) {
+        AlertDialog(
+            onDismissRequest = { showExitDialog = false },
+            title = { Text("Exit workout?") },
+            text = { Text("Your progress will be lost.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showExitDialog = false
+                    viewModel.reset()
+                }) { Text("Exit") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showExitDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
 
     Box(modifier = Modifier.fillMaxSize().safeContentPadding()) {
         if (state !is TimerState.Idle) {
             TextButton(
                 onClick = {
                     triggerHaptic()
-                    viewModel.reset()
+                    showExitDialog = true
                 },
                 modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
             ) {
