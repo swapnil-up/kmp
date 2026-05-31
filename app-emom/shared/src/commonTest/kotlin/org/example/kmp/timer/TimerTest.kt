@@ -48,10 +48,18 @@ class TimerEngineCompanionTest {
     }
 
     @Test
+    fun warningSound_mapsCorrectly() {
+        assertEquals("five_remaining", TimerEngine.warningSound(5))
+        assertEquals("ten_remaining", TimerEngine.warningSound(10))
+        assertEquals("fifteen_remaining", TimerEngine.warningSound(15))
+        assertEquals("thirty_remaining", TimerEngine.warningSound(30))
+    }
+
+    @Test
     fun numSound_fallsBackToNumberString() {
         assertEquals("4", TimerEngine.numSound(4))
         assertEquals("0", TimerEngine.numSound(0))
-        assertEquals("10", TimerEngine.numSound(10))
+        assertEquals("100", TimerEngine.numSound(100))
     }
 }
 
