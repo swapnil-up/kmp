@@ -31,6 +31,7 @@ class FlowTimerViewModel : ViewModel() {
     private val settings = Settings()
 
     init {
+        engine.setDuration(settings.getInt("duration", 10))
         engine.setCountIn(settings.getInt("count_in", 5))
         val saved = settings.getString("warnings", "5")
         saved.split(",").mapNotNull { it.toIntOrNull() }.forEach { engine.toggleWarning(it) }
@@ -50,7 +51,10 @@ class FlowTimerViewModel : ViewModel() {
         settings.putString("theme_mode", themeMode.name)
     }
 
-    fun setDuration(minutes: Int) = engine.setDuration(minutes)
+    fun setDuration(minutes: Int) {
+        engine.setDuration(minutes)
+        settings.putInt("duration", engine.durationMinutes)
+    }
     fun setCountIn(seconds: Int) {
         engine.setCountIn(seconds)
         settings.putInt("count_in", engine.countInSeconds)
