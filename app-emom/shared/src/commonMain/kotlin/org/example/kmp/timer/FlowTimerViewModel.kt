@@ -5,7 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
+import org.example.kmp.createSqlDriver
 
 class FlowTimerViewModel : ViewModel() {
 
@@ -13,6 +15,7 @@ class FlowTimerViewModel : ViewModel() {
         var alertPlayer: AlertPlayer = DefaultAlertPlayer
         var preferences: TimerPreferences = SettingsTimerPreferences()
         var backPressHandler: BackPressHandler = DefaultBackPressHandler
+        var sessionRepository: SessionRepository = SessionRepository(createSqlDriver())
     }
 
     private val engine = TimerEngine(alertPlayer, viewModelScope)
@@ -30,6 +33,11 @@ class FlowTimerViewModel : ViewModel() {
     var themeMode: ThemeMode by mutableStateOf(ThemeMode.System)
         private set
 
+    var sessions: List<org.example.kmp.db.EmomSession> by mutableStateOf(emptyList())
+        private set
+
+    private var lastRunningRoundCount: Int = 0
+
     init {
         engine.setDuration(preferences.durationMinutes)
         engine.setCountIn(preferences.countInSeconds)
@@ -40,6 +48,34 @@ class FlowTimerViewModel : ViewModel() {
         soundEnabled = preferences.soundEnabled
         hapticEnabled = preferences.hapticEnabled
         themeMode = preferences.themeMode
+
+        viewModelScope.launch {
+            engine.state.collect { s ->
+                if (s is TimerState.Running) {
+                    lastRunningRoundCount = s.currentRound
+                }
+                if (s is TimerState.Finished && lastRunningRoundCount > 0) {
+                    saveCurrentSession()
+                }
+            }
+        }
+    }
+
+    private fun saveCurrentSession() {
+        if (lastRunningRoundCount == 0) return
+        sessionRepository.save(
+            durationMinutes = engine.durationMinutes,
+            roundsCompleted = lastRunningRoundCount,
+            countInSeconds = engine.countInSeconds,
+            warnings = engine.activeWarnings,
+            soundEnabled = engine.soundEnabled,
+            hapticEnabled = engine.hapticEnabled
+        )
+        lastRunningRoundCount = 0
+    }
+
+    fun loadSessions() {
+        sessions = sessionRepository.getAll()
     }
 
     fun setTheme(mode: ThemeMode) {
@@ -81,5 +117,8 @@ class FlowTimerViewModel : ViewModel() {
 
     fun start() = engine.start()
     fun addExtraRound() = engine.addExtraRound()
-    fun reset() = engine.reset()
+    fun reset() {
+        saveCurrentSession()
+        engine.reset()
+    }
 }

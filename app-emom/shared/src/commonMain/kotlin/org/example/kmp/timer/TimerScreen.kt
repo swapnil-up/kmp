@@ -9,6 +9,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,10 +37,10 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
     var showSettings by remember { mutableStateOf(false) }
 
     DisposableEffect(state) {
-        FlowTimerViewModel.backPressHandler.callback = if (state is TimerState.Idle) {
-            null
-        } else {
-            { showExitDialog = true }
+        FlowTimerViewModel.backPressHandler.callback = when (state) {
+            is TimerState.Idle -> null
+            is TimerState.Finished -> { { viewModel.reset() } }
+            else -> { { showExitDialog = true } }
         }
         onDispose { FlowTimerViewModel.backPressHandler.callback = null }
     }
@@ -85,40 +87,42 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
             onDismissRequest = { showHelp = false },
             title = { Text("What is EMOM?") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        "EMOM stands for \"Every Minute on the Minute\". " +
-                        "At the start of each minute, you perform a set of exercises. " +
-                        "Any time left in that minute is your rest period.",
-                        fontSize = 14.sp
-                    )
-                    Text(
-                        "How the timer works:",
-                        fontWeight = FontWeight(600),
-                        fontSize = 14.sp
-                    )
-                    Text(
-                        "• Minutes — total workout duration\n" +
-                        "• Count-in — seconds before the first round starts (audio on last 3)\n" +
-                        "• Warnings — optional alerts within each round at 5s, 10s, 15s, 30s\n" +
-                        "• Round counter — shows current round / total rounds\n" +
-                        "• + add minute — extends the workout by one extra round\n" +
-                        "• ← back arrow / system back — exits the workout with confirmation",
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp
-                    )
+                Column(
+                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text("EMOM stands for \"Every Minute on the Minute\". At the start of each minute, you perform a set of exercises. Any time left in that minute is your rest period.", fontSize = 14.sp)
+                    Text("How the timer works:", fontWeight = FontWeight(600), fontSize = 14.sp)
+                    Text("- Minutes — total workout duration", fontSize = 14.sp)
+                    Text("- Count-in — seconds before the first round starts. Audio plays on the last 3 ticks.", fontSize = 14.sp)
+                    Text("- Warnings — optional alerts within each round at 5s, 10s, 15s, 30s", fontSize = 14.sp)
+                    Text("- Round counter — shows current round / total rounds", fontSize = 14.sp)
+                    Text("- + add minute — extends the workout by one extra round while running", fontSize = 14.sp)
+                    Text("- back arrow / system back — exits the workout with confirmation", fontSize = 14.sp)
+                    Text("- Settings (...) — configure count-in, warnings, sound, haptic, theme, and view history", fontSize = 14.sp)
+                    Text("- Long workouts: set up to 99 minutes total duration", fontSize = 14.sp)
+                    Text("- Count-in can be as short as 3 seconds or as long as 60 seconds", fontSize = 14.sp)
+                    Text("- Multiple warnings can be active at the same time", fontSize = 14.sp)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = { showHelp = false }) { Text("Close", fontWeight = FontWeight(600)) }
+                    }
                 }
             },
-            confirmButton = {
-                TextButton(onClick = { showHelp = false }) { Text("Got it") }
-            }
+            confirmButton = {}
         )
     }
 
     Box(modifier = Modifier.fillMaxSize().safeContentPadding()) {
         if (state !is TimerState.Idle) {
             IconButton(
-                onClick = { showExitDialog = true },
+                onClick = {
+                    if (state is TimerState.Finished) {
+                        showExitDialog = false
+                        viewModel.reset()
+                    } else {
+                        showExitDialog = true
+                    }
+                },
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp)
@@ -315,6 +319,8 @@ private fun SettingsContent(viewModel: FlowTimerViewModel, onDismiss: () -> Unit
     var countInText by remember { mutableStateOf(viewModel.countInSeconds.toString()) }
     val onSurface = MaterialTheme.colorScheme.onSurface
 
+    LaunchedEffect(Unit) { viewModel.loadSessions() }
+
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         // Count-in
         Row(
@@ -392,28 +398,58 @@ private fun SettingsContent(viewModel: FlowTimerViewModel, onDismiss: () -> Unit
         }
 
         // Sound / Haptic / Theme
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
+        Text(
+            text = if (viewModel.soundEnabled) "Sound" else "Sound off",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (viewModel.soundEnabled) onSurface.copy(alpha = 0.5f) else onSurface.copy(alpha = 0.2f),
+            modifier = Modifier.clickable { viewModel.toggleSound() }
+        )
+        Text(
+            text = if (viewModel.hapticEnabled) "Haptic" else "Haptic off",
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (viewModel.hapticEnabled) onSurface.copy(alpha = 0.5f) else onSurface.copy(alpha = 0.2f),
+            modifier = Modifier.clickable { viewModel.toggleHaptic() }
+        )
+        ThemeLabels(
+            current = viewModel.themeMode,
+            onSelect = { viewModel.setTheme(it) }
+        )
+
+        // History
+        Text(
+            text = "History",
+            fontSize = 12.sp,
+            color = onSurface.copy(alpha = 0.35f),
+            fontWeight = FontWeight.Medium
+        )
+        if (viewModel.sessions.isEmpty()) {
             Text(
-                text = if (viewModel.soundEnabled) "Sound" else "Sound off",
+                text = "No sessions yet — finish a workout to see it here",
                 fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (viewModel.soundEnabled) onSurface.copy(alpha = 0.5f) else onSurface.copy(alpha = 0.2f),
-                modifier = Modifier.clickable { viewModel.toggleSound() }
+                color = onSurface.copy(alpha = 0.2f)
             )
-            Text(
-                text = if (viewModel.hapticEnabled) "Haptic" else "Haptic off",
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium,
-                color = if (viewModel.hapticEnabled) onSurface.copy(alpha = 0.5f) else onSurface.copy(alpha = 0.2f),
-                modifier = Modifier.clickable { viewModel.toggleHaptic() }
-            )
-            ThemeLabels(
-                current = viewModel.themeMode,
-                onSelect = { viewModel.setTheme(it) }
-            )
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                viewModel.sessions.forEach { session ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = "${session.duration_minutes}min · ${session.rounds_completed} rounds",
+                            fontSize = 11.sp,
+                            color = onSurface.copy(alpha = 0.5f)
+                        )
+                        Text(
+                            text = formatTimestamp(session.start_time),
+                            fontSize = 11.sp,
+                            color = onSurface.copy(alpha = 0.3f)
+                        )
+                    }
+                }
+            }
         }
 
         // Done
@@ -423,6 +459,14 @@ private fun SettingsContent(viewModel: FlowTimerViewModel, onDismiss: () -> Unit
             }
         }
     }
+}
+
+private fun formatTimestamp(epochMillis: Long): String {
+    val seconds = epochMillis / 1000
+    val t = seconds % 86400
+    val h = t / 3600
+    val m = (t % 3600) / 60
+    return "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}"
 }
 
 // ── Starting ──────────────────────────────────────────────────────────────

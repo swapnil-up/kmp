@@ -21,6 +21,8 @@ object AndroidContext {
     val appContext: Context? get() = _appContext
 }
 
+actual fun currentTimeMillis(): Long = System.currentTimeMillis()
+
 actual fun createSqlDriver(): SqlDriver {
     return AndroidSqliteDriver(
         schema = org.example.kmp.db.ProudUtilityDatabase.Schema,

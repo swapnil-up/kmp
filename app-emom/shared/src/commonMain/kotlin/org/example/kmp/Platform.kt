@@ -8,6 +8,8 @@ interface Platform {
 
 expect fun getPlatform(): Platform
 
+expect fun currentTimeMillis(): Long
+
 expect fun createSqlDriver(): SqlDriver
 
 expect fun triggerHaptic()
