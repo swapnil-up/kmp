@@ -5,15 +5,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.russhwolf.settings.Settings
 import kotlinx.coroutines.flow.StateFlow
-
-enum class ThemeMode { System, Light, Dark }
 
 class FlowTimerViewModel : ViewModel() {
 
     companion object {
         var alertPlayer: AlertPlayer = DefaultAlertPlayer
+        var preferences: TimerPreferences = SettingsTimerPreferences()
+        var backPressHandler: BackPressHandler = DefaultBackPressHandler
     }
 
     private val engine = TimerEngine(alertPlayer, viewModelScope)
@@ -28,52 +27,56 @@ class FlowTimerViewModel : ViewModel() {
     var hapticEnabled: Boolean by mutableStateOf(true)
         private set
 
-    private val settings = Settings()
+    var themeMode: ThemeMode by mutableStateOf(ThemeMode.System)
+        private set
 
     init {
-        engine.setDuration(settings.getInt("duration", 10))
-        engine.setCountIn(settings.getInt("count_in", 5))
-        val saved = settings.getString("warnings", "5")
-        saved.split(",").mapNotNull { it.toIntOrNull() }.forEach { engine.toggleWarning(it) }
-        activeWarnings = engine.activeWarnings
-        engine.soundEnabled = settings.getBoolean("sound_enabled", true)
-        soundEnabled = engine.soundEnabled
-        engine.hapticEnabled = settings.getBoolean("haptic_enabled", true)
-        hapticEnabled = engine.hapticEnabled
+        engine.setDuration(preferences.durationMinutes)
+        engine.setCountIn(preferences.countInSeconds)
+        engine.setWarnings(preferences.warnings)
+        engine.setSoundEnabled(preferences.soundEnabled)
+        engine.setHapticEnabled(preferences.hapticEnabled)
+        activeWarnings = preferences.warnings
+        soundEnabled = preferences.soundEnabled
+        hapticEnabled = preferences.hapticEnabled
+        themeMode = preferences.themeMode
     }
-    var themeMode: ThemeMode by mutableStateOf(
-        ThemeMode.valueOf(settings.getString("theme_mode", ThemeMode.System.name))
-    )
-        private set
 
     fun setTheme(mode: ThemeMode) {
         themeMode = mode
-        settings.putString("theme_mode", themeMode.name)
+        preferences.themeMode = mode
     }
 
     fun setDuration(minutes: Int) {
         engine.setDuration(minutes)
-        settings.putInt("duration", engine.durationMinutes)
+        preferences.durationMinutes = engine.durationMinutes
     }
+
     fun setCountIn(seconds: Int) {
         engine.setCountIn(seconds)
-        settings.putInt("count_in", engine.countInSeconds)
+        preferences.countInSeconds = engine.countInSeconds
     }
+
     fun toggleWarning(seconds: Int) {
-        engine.toggleWarning(seconds)
-        activeWarnings = engine.activeWarnings
-        settings.putString("warnings", activeWarnings.joinToString(","))
+        activeWarnings = if (seconds in activeWarnings) {
+            activeWarnings - seconds
+        } else {
+            activeWarnings + seconds
+        }
+        engine.setWarnings(activeWarnings)
+        preferences.warnings = activeWarnings
     }
+
     fun toggleSound() {
         soundEnabled = !soundEnabled
-        engine.soundEnabled = soundEnabled
-        settings.putBoolean("sound_enabled", soundEnabled)
+        engine.setSoundEnabled(soundEnabled)
+        preferences.soundEnabled = soundEnabled
     }
 
     fun toggleHaptic() {
         hapticEnabled = !hapticEnabled
-        engine.hapticEnabled = hapticEnabled
-        settings.putBoolean("haptic_enabled", hapticEnabled)
+        engine.setHapticEnabled(hapticEnabled)
+        preferences.hapticEnabled = hapticEnabled
     }
 
     fun start() = engine.start()

@@ -7,7 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import org.example.kmp.timer.BackPressHandler
+import org.example.kmp.timer.FlowTimerViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,9 +19,9 @@ class MainActivity : ComponentActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    val handler = BackPressHandler.onBackPressed
-                    if (handler != null) {
-                        handler()
+                    val handler = FlowTimerViewModel.backPressHandler
+                    if (handler.callback != null) {
+                        handler.handleBackPressed()
                     } else {
                         this@MainActivity.finish()
                     }

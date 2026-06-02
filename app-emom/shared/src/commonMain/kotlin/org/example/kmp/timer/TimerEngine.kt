@@ -25,7 +25,9 @@ class TimerEngine(
         private set
 
     var soundEnabled: Boolean = true
+        private set
     var hapticEnabled: Boolean = true
+        private set
 
     private var timerJob: Job? = null
     private var timerGeneration = 0
@@ -57,13 +59,12 @@ class TimerEngine(
         countInSeconds = seconds.coerceIn(3, 60)
     }
 
-    fun toggleWarning(seconds: Int) {
-        activeWarnings = if (seconds in activeWarnings) {
-            activeWarnings - seconds
-        } else {
-            activeWarnings + seconds
-        }
+    fun setWarnings(warnings: Set<Int>) {
+        activeWarnings = warnings
     }
+
+    fun setSoundEnabled(enabled: Boolean) { soundEnabled = enabled }
+    fun setHapticEnabled(enabled: Boolean) { hapticEnabled = enabled }
 
     fun start() {
         if (_state.value !is TimerState.Idle) {
@@ -92,32 +93,10 @@ class TimerEngine(
 
         while (runningSeconds > 0) {
             if (gen != timerGeneration) return
-            val alertStep = Companion.getAlertStep(runningSeconds)
-            _state.value = TimerState.Running(
-                totalSecondsRemaining = runningSeconds,
-                totalDurationSeconds = totalDurationSeconds,
-                alertStep = alertStep
+            _state.value = processRunningTick(
+                runningSeconds, totalDurationSeconds,
+                alertPlayer, activeWarnings, soundEnabled, hapticEnabled
             )
-
-            when (alertStep) {
-                 3, 2, 1 -> {
-                    if (hapticEnabled) alertPlayer.triggerHaptic()
-                    if (soundEnabled) alertPlayer.playSound(Companion.numSound(alertStep))
-                }
-                0 -> {
-                    if (runningSeconds < totalDurationSeconds && hapticEnabled) {
-                        alertPlayer.triggerHaptic()
-                    }
-                    if (soundEnabled) alertPlayer.playSound("go")
-                }
-            }
-
-            val secsInMinute = (runningSeconds % 60).toInt()
-            if (secsInMinute in activeWarnings && secsInMinute !in setOf(0, 1, 2, 3)) {
-                if (hapticEnabled) alertPlayer.triggerHaptic()
-                if (soundEnabled) alertPlayer.playSound(Companion.warningSound(secsInMinute))
-            }
-
             delay(1000L)
             runningSeconds--
         }
@@ -153,6 +132,43 @@ class TimerEngine(
     }
 
     companion object {
+        internal fun processRunningTick(
+            runningSeconds: Long,
+            totalDurationSeconds: Long,
+            alertPlayer: AlertPlayer,
+            activeWarnings: Set<Int>,
+            soundEnabled: Boolean,
+            hapticEnabled: Boolean
+        ): TimerState.Running {
+            val alertStep = getAlertStep(runningSeconds)
+            val state = TimerState.Running(
+                totalSecondsRemaining = runningSeconds,
+                totalDurationSeconds = totalDurationSeconds,
+                alertStep = alertStep
+            )
+
+            when (alertStep) {
+                 3, 2, 1 -> {
+                    if (hapticEnabled) alertPlayer.triggerHaptic()
+                    if (soundEnabled) alertPlayer.playSound(numSound(alertStep))
+                }
+                0 -> {
+                    if (runningSeconds < totalDurationSeconds && hapticEnabled) {
+                        alertPlayer.triggerHaptic()
+                    }
+                    if (soundEnabled) alertPlayer.playSound("go")
+                }
+            }
+
+            val secsInMinute = (runningSeconds % 60).toInt()
+            if (secsInMinute in activeWarnings && secsInMinute !in setOf(0, 1, 2, 3)) {
+                if (hapticEnabled) alertPlayer.triggerHaptic()
+                if (soundEnabled) alertPlayer.playSound(warningSound(secsInMinute))
+            }
+
+            return state
+        }
+
         internal fun getAlertStep(totalSeconds: Long): Int? {
             if (totalSeconds <= 0) return null
             val secsInMinute = totalSeconds % 60

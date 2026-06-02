@@ -10,7 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -33,14 +32,15 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showExitDialog by remember { mutableStateOf(false) }
     var showHelp by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
 
     DisposableEffect(state) {
-        BackPressHandler.onBackPressed = if (state is TimerState.Idle) {
+        FlowTimerViewModel.backPressHandler.callback = if (state is TimerState.Idle) {
             null
         } else {
             { showExitDialog = true }
         }
-        onDispose { BackPressHandler.onBackPressed = null }
+        onDispose { FlowTimerViewModel.backPressHandler.callback = null }
     }
 
     if (showExitDialog) {
@@ -57,6 +57,26 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
             dismissButton = {
                 TextButton(onClick = { showExitDialog = false }) { Text("Cancel") }
             }
+        )
+    }
+
+    if (showSettings) {
+        AlertDialog(
+            onDismissRequest = { showSettings = false },
+            title = {
+                Text(
+                    "Settings",
+                    fontWeight = FontWeight(600),
+                    fontSize = 16.sp
+                )
+            },
+            text = {
+                SettingsContent(
+                    viewModel = viewModel,
+                    onDismiss = { showSettings = false }
+                )
+            },
+            confirmButton = {}
         )
     }
 
@@ -132,6 +152,19 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
 
         if (state is TimerState.Idle) {
             IconButton(
+                onClick = { showSettings = true },
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(bottom = 8.dp, start = 8.dp)
+            ) {
+                Text(
+                    "...",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.25f)
+                )
+            }
+            IconButton(
                 onClick = { showHelp = true },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
@@ -178,7 +211,6 @@ private fun BackArrowIcon() {
 @Composable
 private fun IdleContent(viewModel: FlowTimerViewModel) {
     var minutes by remember { mutableStateOf(viewModel.durationMinutes.toString()) }
-    var countInText by remember { mutableStateOf(viewModel.countInSeconds.toString()) }
     val onSurface = MaterialTheme.colorScheme.onSurface
 
     Column(
@@ -186,6 +218,8 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        Spacer(Modifier.weight(1f))
+
         Text(
             text = "EMOM",
             fontSize = 13.sp,
@@ -220,8 +254,69 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
             modifier = Modifier.width(180.dp)
         )
 
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
 
+        Button(
+            onClick = {
+                val n = minutes.toIntOrNull()
+                if (n != null && n in 1..99) viewModel.setDuration(n)
+                viewModel.start()
+            },
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = onSurface,
+                contentColor = MaterialTheme.colorScheme.background
+            ),
+            modifier = Modifier.height(52.dp).width(180.dp)
+        ) {
+            Text("START", fontSize = 15.sp, fontWeight = FontWeight(600), letterSpacing = 1.sp)
+        }
+
+        Spacer(Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ThemeLabels(current: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            val isActive = mode == current
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        if (isActive) onSurface.copy(alpha = 0.1f)
+                        else Color.Transparent
+                    )
+                    .clickable { onSelect(mode) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = mode.name,
+                    fontSize = 11.sp,
+                    fontWeight = if (isActive) FontWeight(600) else FontWeight.Normal,
+                    color = if (isActive) onSurface else onSurface.copy(alpha = 0.35f)
+                )
+            }
+        }
+    }
+}
+
+// ── Settings (in dialog) ──────────────────────────────────────────────────
+
+@Composable
+private fun SettingsContent(viewModel: FlowTimerViewModel, onDismiss: () -> Unit) {
+    var countInText by remember { mutableStateOf(viewModel.countInSeconds.toString()) }
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // Count-in
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -259,14 +354,13 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
             )
         }
 
+        // Warnings
         Text(
             text = "Warnings",
             fontSize = 12.sp,
             color = onSurface.copy(alpha = 0.35f),
             fontWeight = FontWeight.Medium
         )
-
-        Spacer(Modifier.height(6.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val warnValues = listOf(5, 10, 15, 30)
@@ -297,30 +391,10 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
             }
         }
 
-        Spacer(Modifier.height(16.dp))
-
-        Button(
-            onClick = {
-                val n = minutes.toIntOrNull()
-                if (n != null && n in 1..99) viewModel.setDuration(n)
-                viewModel.start()
-            },
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = onSurface,
-                contentColor = MaterialTheme.colorScheme.background
-            ),
-            modifier = Modifier.height(52.dp).width(180.dp)
-        ) {
-            Text("START", fontSize = 15.sp, fontWeight = FontWeight(600), letterSpacing = 1.sp)
-        }
-
-        Spacer(Modifier.weight(1f))
-
+        // Sound / Haptic / Theme
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(bottom = 16.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
                 text = if (viewModel.soundEnabled) "Sound" else "Sound off",
@@ -341,36 +415,11 @@ private fun IdleContent(viewModel: FlowTimerViewModel) {
                 onSelect = { viewModel.setTheme(it) }
             )
         }
-    }
-}
 
-@Composable
-private fun ThemeLabels(current: ThemeMode, onSelect: (ThemeMode) -> Unit, modifier: Modifier = Modifier) {
-    val onSurface = MaterialTheme.colorScheme.onSurface
-
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ThemeMode.entries.forEach { mode ->
-            val isActive = mode == current
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(
-                        if (isActive) onSurface.copy(alpha = 0.1f)
-                        else Color.Transparent
-                    )
-                    .clickable { onSelect(mode) }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
-            ) {
-                Text(
-                    text = mode.name,
-                    fontSize = 11.sp,
-                    fontWeight = if (isActive) FontWeight(600) else FontWeight.Normal,
-                    color = if (isActive) onSurface else onSurface.copy(alpha = 0.35f)
-                )
+        // Done
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick = onDismiss) {
+                Text("Done", fontWeight = FontWeight(600))
             }
         }
     }
