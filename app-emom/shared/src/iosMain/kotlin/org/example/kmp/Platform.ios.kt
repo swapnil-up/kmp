@@ -49,3 +49,7 @@ actual fun createSqlDriver(): SqlDriver {
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()
+
+actual fun startTimerService() {}
+
+actual fun stopTimerService() {}

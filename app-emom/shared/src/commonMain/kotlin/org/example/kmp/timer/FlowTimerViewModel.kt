@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import org.example.kmp.createSqlDriver
+import org.example.kmp.startTimerService
+import org.example.kmp.stopTimerService
 
 class FlowTimerViewModel : ViewModel() {
 
@@ -51,6 +53,11 @@ class FlowTimerViewModel : ViewModel() {
 
         viewModelScope.launch {
             engine.state.collect { s ->
+                when (s) {
+                    is TimerState.Starting, is TimerState.Running -> startTimerService()
+                    is TimerState.Finished, is TimerState.Idle -> stopTimerService()
+                    else -> {}
+                }
                 if (s is TimerState.Running) {
                     lastRunningRoundCount = s.currentRound
                 }

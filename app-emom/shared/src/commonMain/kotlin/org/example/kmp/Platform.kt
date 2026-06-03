@@ -17,3 +17,7 @@ expect fun triggerHaptic()
 expect fun playSound(name: String)
 
 expect fun stopAllSounds()
+
+expect fun startTimerService()
+
+expect fun stopTimerService()

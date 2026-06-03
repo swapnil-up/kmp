@@ -81,3 +81,16 @@ actual fun stopAllSounds() {
 }
 
 actual fun getPlatform(): Platform = AndroidPlatform()
+
+object TimerServiceDelegate {
+    var start: () -> Unit = {}
+    var stop: () -> Unit = {}
+}
+
+actual fun startTimerService() {
+    TimerServiceDelegate.start()
+}
+
+actual fun stopTimerService() {
+    TimerServiceDelegate.stop()
+}
