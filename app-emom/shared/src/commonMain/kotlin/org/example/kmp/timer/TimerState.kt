@@ -24,7 +24,7 @@ sealed interface TimerState {
                 else -> {
                     val mins = totalSecondsRemaining / 60
                     val secs = totalSecondsRemaining % 60
-                    "${mins}:${"%02d".format(secs)}"
+                    "${mins}:${secs.toString().padStart(2, '0')}"
                 }
             }
     }

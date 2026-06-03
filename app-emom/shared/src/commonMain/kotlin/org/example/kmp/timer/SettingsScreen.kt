@@ -1,0 +1,326 @@
+package org.example.kmp.timer
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.example.kmp.theme.Dims
+
+@Composable
+fun SettingsScreen(
+    viewModel: FlowTimerViewModel,
+    onBack: () -> Unit
+) {
+    var countInText by remember { mutableStateOf(viewModel.countInSeconds.toString()) }
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    LaunchedEffect(Unit) { viewModel.loadSessions() }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dims.sm, vertical = Dims.sm),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.semantics { contentDescription = "Back to timer" }
+            ) {
+                Text(
+                    text = "←",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Light,
+                    color = onSurface
+                )
+            }
+            Spacer(Modifier.width(Dims.sm))
+            Text(
+                text = "Settings",
+                style = MaterialTheme.typography.titleMedium,
+                color = onSurface
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Dims.md)
+        ) {
+            SectionHeader("Timer")
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dims.sm + 4.dp)
+            ) {
+                Text(
+                    text = "Count-in",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onSurface.copy(alpha = 0.5f)
+                )
+                OutlinedTextField(
+                    value = countInText,
+                    onValueChange = { input ->
+                        val filtered = input.filter { it.isDigit() }.take(2)
+                        val n = filtered.toIntOrNull()
+                        val effective = n?.coerceIn(3, 60) ?: 3
+                        countInText = if (filtered.isEmpty()) "3" else filtered
+                        viewModel.setCountIn(effective)
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    textStyle = MaterialTheme.typography.bodySmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        color = onSurface
+                    ),
+                    suffix = {
+                        Text(
+                            "s",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = onSurface.copy(alpha = 0.3f)
+                        )
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = onSurface.copy(alpha = 0.12f),
+                        focusedBorderColor = onSurface.copy(alpha = 0.3f),
+                        cursorColor = onSurface.copy(alpha = 0.5f)
+                    ),
+                    modifier = Modifier
+                        .width(80.dp)
+                        .semantics { contentDescription = "Count-in seconds" }
+                )
+            }
+
+            Spacer(Modifier.height(Dims.md))
+
+            Text(
+                text = "Warnings",
+                style = MaterialTheme.typography.bodySmall,
+                color = onSurface.copy(alpha = 0.5f)
+            )
+            Spacer(Modifier.height(Dims.sm))
+            Row(horizontalArrangement = Arrangement.spacedBy(Dims.sm)) {
+                listOf(5, 10, 15, 30).forEach { seconds ->
+                    val isActive = seconds in viewModel.activeWarnings
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(
+                                if (isActive) onSurface else Color.Transparent,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .border(
+                                width = 1.dp,
+                                color = if (isActive) onSurface else onSurface.copy(alpha = 0.2f),
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                            .clickable { viewModel.toggleWarning(seconds) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .semantics {
+                                contentDescription = if (isActive) {
+                                    "${seconds} second warning, active"
+                                } else {
+                                    "${seconds} second warning"
+                                }
+                            }
+                    ) {
+                        Text(
+                            text = "${seconds}s",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (isActive) {
+                                MaterialTheme.colorScheme.background
+                            } else {
+                                onSurface.copy(alpha = 0.5f)
+                            }
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(Dims.lg))
+            HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
+            Spacer(Modifier.height(Dims.md))
+
+            SectionHeader("Alerts")
+
+            SettingsToggle(
+                label = "Sound",
+                enabled = viewModel.soundEnabled,
+                onToggle = { viewModel.toggleSound() }
+            )
+            Spacer(Modifier.height(Dims.sm))
+            SettingsToggle(
+                label = "Haptic",
+                enabled = viewModel.hapticEnabled,
+                onToggle = { viewModel.toggleHaptic() }
+            )
+
+            Spacer(Modifier.height(Dims.lg))
+            HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
+            Spacer(Modifier.height(Dims.md))
+
+            SectionHeader("Appearance")
+
+            Text(
+                text = "Theme",
+                style = MaterialTheme.typography.bodySmall,
+                color = onSurface.copy(alpha = 0.5f)
+            )
+            Spacer(Modifier.height(Dims.sm))
+            ThemeLabels(
+                current = viewModel.themeMode,
+                onSelect = { viewModel.setTheme(it) }
+            )
+
+            Spacer(Modifier.height(Dims.lg))
+            HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
+            Spacer(Modifier.height(Dims.md))
+
+            SectionHeader("History")
+
+            if (viewModel.sessions.isEmpty()) {
+                Text(
+                    text = "No sessions yet — finish a workout to see it here",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = onSurface.copy(alpha = 0.2f)
+                )
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(Dims.xs)) {
+                    viewModel.sessions.forEach { session ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = "${session.duration_minutes}min · ${session.rounds_completed} rounds",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = onSurface.copy(alpha = 0.5f)
+                            )
+                            Text(
+                                text = formatTimestamp(session.start_time),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = onSurface.copy(alpha = 0.3f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(Dims.xl))
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+    )
+    Spacer(Modifier.height(Dims.sm))
+}
+
+@Composable
+private fun SettingsToggle(
+    label: String,
+    enabled: Boolean,
+    onToggle: () -> Unit
+) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onToggle)
+            .padding(vertical = Dims.xs)
+            .semantics { contentDescription = "$label, ${if (enabled) "on" else "off"}" },
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = onSurface.copy(alpha = 0.5f)
+        )
+        Text(
+            text = if (enabled) "On" else "Off",
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
+            color = if (enabled) onSurface.copy(alpha = 0.7f) else onSurface.copy(alpha = 0.25f)
+        )
+    }
+}
+
+@Composable
+private fun ThemeLabels(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    val onSurface = MaterialTheme.colorScheme.onSurface
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ThemeMode.entries.forEach { mode ->
+            val isActive = mode == current
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(
+                        if (isActive) onSurface.copy(alpha = 0.1f)
+                        else Color.Transparent
+                    )
+                    .clickable { onSelect(mode) }
+                    .padding(horizontal = 8.dp, vertical = 4.dp)
+            ) {
+                Text(
+                    text = mode.name,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
+                    color = if (isActive) onSurface else onSurface.copy(alpha = 0.35f)
+                )
+            }
+        }
+    }
+}
+
+private fun formatTimestamp(epochMillis: Long): String {
+    val seconds = epochMillis / 1000
+    val t = seconds % 86400
+    val h = t / 3600
+    val m = (t % 3600) / 60
+    return "${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}"
+}

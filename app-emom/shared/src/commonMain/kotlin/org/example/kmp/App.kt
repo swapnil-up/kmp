@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.example.kmp.theme.AppTypography
 import org.example.kmp.timer.FlowTimerViewModel
 import org.example.kmp.timer.ThemeMode
 import org.example.kmp.timer.TimerScreen
@@ -59,7 +60,10 @@ fun App() {
         ThemeMode.Dark -> StudioDark
     }
 
-    MaterialTheme(colorScheme = colorScheme) {
+    MaterialTheme(
+        colorScheme = colorScheme,
+        typography = AppTypography
+    ) {
         Surface(modifier = Modifier.fillMaxSize()) {
             TimerScreen(viewModel)
         }
