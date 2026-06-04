@@ -1,0 +1,29 @@
+CREATE TABLE Transcript (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    title TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    transcript TEXT NOT NULL DEFAULT ''
+);
+
+selectAll:
+SELECT * FROM Transcript ORDER BY created_at DESC;
+
+selectById:
+SELECT * FROM Transcript WHERE id = ?;
+
+insert:
+INSERT INTO Transcript (created_at, title, filename, transcript)
+VALUES (?, ?, ?, ?);
+
+lastInsertId:
+SELECT last_insert_rowid();
+
+updateTranscript:
+UPDATE Transcript SET transcript = ? WHERE id = ?;
+
+updateTitle:
+UPDATE Transcript SET title = ? WHERE id = ?;
+
+delete:
+DELETE FROM Transcript WHERE id = ?;
