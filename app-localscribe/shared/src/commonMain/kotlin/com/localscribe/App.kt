@@ -1,5 +1,6 @@
 package com.localscribe
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -10,8 +11,15 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,13 +38,32 @@ import com.localscribe.features.transcribing.TranscribingScreen
 import com.localscribe.features.transcript.TranscriptScreen
 import com.localscribe.navigation.BottomNavItem
 import com.localscribe.navigation.Screen
+import com.localscribe.theme.ThemeMode
+import com.localscribe.theme.ThemeRepository
+import org.koin.compose.koinInject
 
 @Composable
-fun App() {
-    MaterialTheme {
+fun App(pendingFilePath: MutableState<String?> = mutableStateOf(null)) {
+    val themeRepo = koinInject<ThemeRepository>()
+    var themeMode by remember { mutableStateOf(themeRepo.getMode()) }
+    val useDark = when (themeMode) {
+        ThemeMode.Dark -> true
+        ThemeMode.Light -> false
+        ThemeMode.System -> isSystemInDarkTheme()
+    }
+    MaterialTheme(colorScheme = if (useDark) darkColorScheme() else lightColorScheme()) {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination
+
+        LaunchedEffect(pendingFilePath.value) {
+            pendingFilePath.value?.let { path ->
+                navController.navigate(Screen.Transcribing.createRoute(path)) {
+                    popUpTo(Screen.Home.route)
+                }
+                pendingFilePath.value = null
+            }
+        }
 
         val bottomNavItems = listOf(
             BottomNavItem.Home,
@@ -94,7 +121,10 @@ fun App() {
             ) {
                 composable(Screen.Home.route) {
                     HomeScreen(
-                        onNavigateToRecording = { navController.navigate(Screen.Recording.route) }
+                        onNavigateToRecording = { navController.navigate(Screen.Recording.route) },
+                        onNavigateToTranscribing = { path ->
+                            navController.navigate(Screen.Transcribing.createRoute(path))
+                        }
                     )
                 }
                 composable(Screen.History.route) {
@@ -105,7 +135,12 @@ fun App() {
                     )
                 }
                 composable(Screen.Settings.route) {
-                    SettingsScreen()
+                    SettingsScreen(
+                        onThemeChanged = { mode ->
+                            themeRepo.setMode(mode)
+                            themeMode = mode
+                        }
+                    )
                 }
                 composable(Screen.Recording.route) {
                     RecordingScreen(

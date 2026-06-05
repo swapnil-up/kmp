@@ -9,19 +9,19 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -73,6 +72,71 @@ fun TranscribingScreen(
         when (state.status) {
             TranscribingStatus.Idle,
             TranscribingStatus.Completed -> { }
+
+            TranscribingStatus.ModelMissing -> {
+                AlertDialog(
+                    onDismissRequest = onCancel,
+                    title = { Text("No Model Found") },
+                    text = {
+                        Text("You need to download a model before transcribing. Download the Base model (148 MB)?")
+                    },
+                    confirmButton = {
+                        Button(onClick = { viewModel.downloadAndTranscribe() }) {
+                            Text("Download")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { viewModel.skipDownload() }) {
+                            Text("Cancel")
+                        }
+                    },
+                )
+            }
+
+            TranscribingStatus.DownloadingModel -> {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(64.dp).alpha(pulseAlpha),
+                        strokeWidth = 5.dp,
+                    )
+
+                    Spacer(Modifier.height(32.dp))
+
+                    Text(
+                        text = state.statusText,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(16.dp))
+
+                    LinearProgressIndicator(
+                        progress = { state.modelDownloadProgress },
+                        modifier = Modifier.fillMaxWidth().height(6.dp),
+                    )
+
+                    Spacer(Modifier.height(8.dp))
+
+                    Text(
+                        text = "${(state.modelDownloadProgress * 100).toInt()}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Spacer(Modifier.height(24.dp))
+
+                    Button(onClick = {
+                        viewModel.cancelDownload()
+                        onCancel()
+                    }) {
+                        Text("Cancel Download")
+                    }
+                }
+            }
 
             TranscribingStatus.Transcribing -> {
                 Column(

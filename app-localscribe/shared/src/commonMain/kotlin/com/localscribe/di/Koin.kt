@@ -1,27 +1,28 @@
 package com.localscribe.di
 
+import com.localscribe.PlatformActions
+import com.localscribe.clock.Clock
+import com.localscribe.clock.SystemClock
 import com.localscribe.data.DatabaseDriverFactory
 import com.localscribe.data.TranscriptRepository
 import com.localscribe.db.LocalScribeDatabase
 import com.localscribe.features.history.HistoryViewModel
 import com.localscribe.features.recording.RecordingViewModel
+import com.localscribe.features.settings.SettingsViewModel
 import com.localscribe.features.transcribing.TranscribingViewModel
 import com.localscribe.features.transcript.TranscriptViewModel
-import org.koin.core.context.startKoin
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
+    single<Clock> { SystemClock }
     single { LocalScribeDatabase(get<DatabaseDriverFactory>().createDriver()) }
     single { TranscriptRepository(get()) }
-    viewModel { RecordingViewModel(get()) }
+    viewModel { RecordingViewModel(get(), get()) }
     viewModel { HistoryViewModel(get()) }
-    viewModel { TranscriptViewModel(get()) }
-    viewModel { TranscribingViewModel(get(), get(), get()) }
+    viewModel { TranscriptViewModel(get(), get<PlatformActions>()) }
+    viewModel { TranscribingViewModel(get(), get(), get(), get()) }
+    viewModel { SettingsViewModel(get(), get()) }
 }
 
-fun initKoin() {
-    startKoin {
-        modules(appModule)
-    }
-}
+

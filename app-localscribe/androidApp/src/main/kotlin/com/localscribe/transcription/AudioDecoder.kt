@@ -5,9 +5,13 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import java.io.ByteArrayOutputStream
 
-class AudioDecoder {
+interface AudioDecoder {
+    fun decodeToFloats(filePath: String): FloatArray
+}
 
-    fun decodeToFloats(filePath: String): FloatArray {
+class AndroidAudioDecoder : AudioDecoder {
+
+    override fun decodeToFloats(filePath: String): FloatArray {
         val extractor = MediaExtractor().apply { setDataSource(filePath) }
 
         var audioTrackIndex = -1

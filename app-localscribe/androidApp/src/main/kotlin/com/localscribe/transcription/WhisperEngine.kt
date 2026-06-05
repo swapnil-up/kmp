@@ -5,6 +5,7 @@ import kotlinx.coroutines.withContext
 
 class WhisperEngine(
     private val audioDecoder: AudioDecoder,
+    private val whisperNative: WhisperNative,
 ) : TranscriptionEngine {
 
     override suspend fun transcribe(
@@ -13,7 +14,7 @@ class WhisperEngine(
         onProgress: (Float) -> Unit,
     ): TranscribeResult = withContext(Dispatchers.Default) {
         onProgress(0.0f)
-        val ctx = WhisperNative.initContext(modelPath)
+        val ctx = whisperNative.initContext(modelPath)
         onProgress(0.15f)
 
         try {
@@ -21,24 +22,27 @@ class WhisperEngine(
             onProgress(0.35f)
 
             val startTime = System.currentTimeMillis()
-            WhisperNative.fullTranscribe(ctx, samples)
+            whisperNative.fullTranscribe(ctx, samples) { whisperProgress ->
+                onProgress(0.35f + 0.50f * (whisperProgress / 100f))
+            }
             val durationMs = System.currentTimeMillis() - startTime
             onProgress(0.85f)
 
-            val nSegments = WhisperNative.getTextSegmentCount(ctx)
+            val nSegments = whisperNative.getTextSegmentCount(ctx)
             val text = buildString {
                 for (i in 0 until nSegments) {
-                    append(WhisperNative.getTextSegment(ctx, i))
+                    append(whisperNative.getTextSegment(ctx, i))
                 }
             }
             onProgress(1.0f)
 
             TranscribeResult(text = text.trim(), durationMs = durationMs)
         } finally {
-            WhisperNative.freeContext(ctx)
+            whisperNative.freeContext(ctx)
         }
     }
 
     override fun cancel() {
+        whisperNative.cancelTranscribe()
     }
 }

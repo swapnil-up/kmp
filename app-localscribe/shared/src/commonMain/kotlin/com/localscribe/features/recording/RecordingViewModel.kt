@@ -2,6 +2,7 @@ package com.localscribe.features.recording
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.localscribe.clock.Clock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,10 +11,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 class RecordingViewModel(
     private val recorder: Recorder,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RecordingUiState())
@@ -27,7 +28,7 @@ class RecordingViewModel(
         try {
             val filePath = recorder.start()
             recordedDurationMs = 0L
-            segmentStartMark = TimeSource.Monotonic.markNow()
+            segmentStartMark = clock.markNow()
             _state.update { it.copy(status = RecordingStatus.Recording, filePath = filePath) }
             startTimer()
         } catch (e: Exception) {
@@ -46,7 +47,7 @@ class RecordingViewModel(
     }
 
     fun resume() {
-        segmentStartMark = TimeSource.Monotonic.markNow()
+        segmentStartMark = clock.markNow()
         recorder.resume()
         _state.update { it.copy(status = RecordingStatus.Recording) }
         startTimer()

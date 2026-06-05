@@ -9,35 +9,40 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.localscribe.transcription.ModelManager
+import com.localscribe.theme.ThemeMode
 import com.localscribe.transcription.WhisperModel
-import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
 @Composable
-fun SettingsScreen() {
-    val modelManager = koinInject<ModelManager>()
-    val scope = rememberCoroutineScope()
-    var downloadingModel by remember { mutableStateOf<String?>(null) }
-    var downloadProgress by remember { mutableStateOf(0f) }
-    var error by remember { mutableStateOf<String?>(null) }
+fun SettingsScreen(
+    onThemeChanged: (ThemeMode) -> Unit = {},
+) {
+    val vm = koinInject<SettingsViewModel>()
+    val state by vm.state.collectAsState()
+
+
+    var selectedTheme by remember { mutableStateOf(vm.getThemeMode()) }
 
     Column(
         modifier = Modifier
@@ -45,6 +50,44 @@ fun SettingsScreen() {
             .padding(16.dp)
             .verticalScroll(rememberScrollState()),
     ) {
+        Text(
+            "Theme",
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Spacer(Modifier.height(8.dp))
+        Column(Modifier.selectableGroup()) {
+            ThemeMode.entries.forEach { mode ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .selectable(
+                            selected = selectedTheme == mode,
+                            onClick = {
+                                selectedTheme = mode
+                                vm.setThemeMode(mode)
+                                onThemeChanged(mode)
+                            },
+                            role = Role.RadioButton,
+                        )
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(
+                        selected = selectedTheme == mode,
+                        onClick = null,
+                    )
+                    Text(
+                        text = mode.name,
+                        modifier = Modifier.padding(start = 12.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(24.dp))
+
         Text(
             "Speech Model",
             style = MaterialTheme.typography.headlineMedium,
@@ -57,7 +100,7 @@ fun SettingsScreen() {
         )
         Spacer(Modifier.height(24.dp))
 
-        error?.let { msg ->
+        state.error?.let { msg ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -74,9 +117,12 @@ fun SettingsScreen() {
             Spacer(Modifier.height(8.dp))
         }
 
+        @Suppress("UNUSED_VARIABLE")
+        val refresh = vm.refreshKey()
+
         WhisperModel.ALL.forEach { model ->
-            val isDownloaded = modelManager.isDownloaded(model)
-            val isDownloading = downloadingModel == model.fileName
+            val isDownloaded = vm.isDownloaded(model)
+            val isDownloading = state.downloadingModel == model.fileName
 
             Card(
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -99,30 +145,15 @@ fun SettingsScreen() {
                             )
                         }
                         if (isDownloaded) {
-                            TextButton(onClick = {
-                                scope.launch {
-                                    modelManager.delete(model)
-                                }
-                            }) {
+                            TextButton(onClick = { vm.deleteModel(model) }) {
                                 Text("Delete")
                             }
-                        } else if (!isDownloading) {
-                            Button(onClick = {
-                                scope.launch {
-                                    try {
-                                        error = null
-                                        downloadingModel = model.fileName
-                                        downloadProgress = 0f
-                                        modelManager.download(model) { p ->
-                                            downloadProgress = p
-                                        }
-                                    } catch (e: Exception) {
-                                        error = "Download failed: ${e.message}"
-                                    } finally {
-                                        downloadingModel = null
-                                    }
-                                }
-                            }) {
+                        } else if (isDownloading) {
+                            TextButton(onClick = { vm.cancelDownload() }) {
+                                Text("Cancel")
+                            }
+                        } else {
+                            Button(onClick = { vm.downloadModel(model) }) {
                                 Text("Download")
                             }
                         }
@@ -130,12 +161,12 @@ fun SettingsScreen() {
                     if (isDownloading) {
                         Spacer(Modifier.height(8.dp))
                         LinearProgressIndicator(
-                            progress = { downloadProgress },
+                            progress = { state.downloadProgress },
                             modifier = Modifier.fillMaxWidth().height(6.dp),
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "${(downloadProgress * 100).toInt()}%",
+                            text = "${(state.downloadProgress * 100).toInt()}%",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

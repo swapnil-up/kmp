@@ -2,10 +2,13 @@ package com.localscribe.features.transcribing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.localscribe.clock.Clock
 import com.localscribe.currentTimeIsoString
 import com.localscribe.data.TranscriptRepository
 import com.localscribe.transcription.ModelManager
 import com.localscribe.transcription.TranscriptionEngine
+import com.localscribe.transcription.WhisperModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -16,10 +19,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 enum class TranscribingStatus {
     Idle,
+    ModelMissing,
+    DownloadingModel,
     Transcribing,
     Completed,
     Error,
@@ -32,12 +36,14 @@ data class TranscribingUiState(
     val elapsedMs: Long = 0L,
     val resultId: Long? = null,
     val error: String? = null,
+    val modelDownloadProgress: Float = 0f,
 )
 
 class TranscribingViewModel(
     private val engine: TranscriptionEngine,
     private val modelManager: ModelManager,
     private val repository: TranscriptRepository,
+    private val clock: Clock,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TranscribingUiState())
@@ -46,19 +52,62 @@ class TranscribingViewModel(
     private var isCancelled = false
     private var startMark: TimeMark? = null
     private var timerJob: Job? = null
+    private var downloadJob: Job? = null
+
+    private var filePath: String = ""
 
     fun start(filePath: String) {
+        this.filePath = filePath
         val model = modelManager.getAvailableModels().firstOrNull { modelManager.isDownloaded(it) }
         if (model == null) {
             _state.update {
-                it.copy(status = TranscribingStatus.Error, error = "No model downloaded. Go to Settings to download a model.")
+                it.copy(status = TranscribingStatus.ModelMissing)
             }
             return
         }
+        transcribeWithModel(model)
+    }
 
+    fun downloadAndTranscribe() {
+        val model = WhisperModel.BASE
+        _state.update {
+            it.copy(status = TranscribingStatus.DownloadingModel, statusText = "Downloading ${model.name} model\u2026", modelDownloadProgress = 0f)
+        }
+        downloadJob?.cancel()
+        downloadJob = viewModelScope.launch {
+            try {
+                modelManager.download(model) { progress ->
+                    _state.update { it.copy(modelDownloadProgress = progress) }
+                }
+                transcribeWithModel(model)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(status = TranscribingStatus.Error, error = "Download failed: ${e.message}")
+                }
+            }
+        }
+    }
+
+    fun cancelDownload() {
+        downloadJob?.cancel()
+        downloadJob = null
+        _state.update {
+            it.copy(status = TranscribingStatus.Error, error = "Download cancelled")
+        }
+    }
+
+    fun skipDownload() {
+        _state.update {
+            it.copy(status = TranscribingStatus.Error, error = "No model downloaded. Go to Settings to download a model.")
+        }
+    }
+
+    private fun transcribeWithModel(model: WhisperModel) {
         val modelName = model.name
         _state.update { it.copy(status = TranscribingStatus.Transcribing, progress = 0f, statusText = "Loading $modelName model\u2026") }
-        startMark = TimeSource.Monotonic.markNow()
+        startMark = clock.markNow()
         startTimer()
 
         viewModelScope.launch {

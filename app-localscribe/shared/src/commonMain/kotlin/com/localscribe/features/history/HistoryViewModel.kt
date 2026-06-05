@@ -3,7 +3,7 @@ package com.localscribe.features.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.localscribe.data.TranscriptRepository
-import com.localscribe.db.Transcript
+import com.localscribe.domain.TranscriptModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,8 +13,8 @@ class HistoryViewModel(
     private val repository: TranscriptRepository,
 ) : ViewModel() {
 
-    private val _transcripts = MutableStateFlow<List<Transcript>>(emptyList())
-    val transcripts: StateFlow<List<Transcript>> = _transcripts.asStateFlow()
+    private val _transcripts = MutableStateFlow<List<TranscriptModel>>(emptyList())
+    val transcripts: StateFlow<List<TranscriptModel>> = _transcripts.asStateFlow()
 
     init {
         load()
@@ -23,6 +23,13 @@ class HistoryViewModel(
     fun load() {
         viewModelScope.launch {
             _transcripts.value = repository.getAll()
+        }
+    }
+
+    fun rename(id: Long, newTitle: String) {
+        viewModelScope.launch {
+            repository.updateTitle(id, newTitle)
+            load()
         }
     }
 

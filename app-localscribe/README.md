@@ -23,8 +23,39 @@ Use the run configurations provided by the run widget in your IDE's toolbar. You
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
+- Android host tests: `./gradlew :shared:testAndroidHostTest`
 - iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+
+### Testing gotchas
+
+**ViewModel tests hang with `StandardTestDispatcher` + `runTest`.**
+
+`viewModelScope` uses `Dispatchers.Main` and the timer coroutine is infinite (`while(true) { delay(100); ... }`). If `Dispatchers.setMain(StandardTestDispatcher())` creates a separate `TestCoroutineScheduler` from the one `runTest` uses, the scheduler never advances and the test hangs forever.
+
+**Fix:** Use `UnconfinedTestDispatcher` for Dispatchers.Main and skip `runTest` — all state transitions are synchronous.
+
+```kotlin
+@OptIn(ExperimentalCoroutinesApi::class)
+class RecordingViewModelTest {
+
+    @BeforeTest
+    fun setup() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterTest
+    fun cleanup() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `start transitions to Recording`() {
+        val vm = RecordingViewModel(FakeRecorder(), SystemClock)
+        vm.start()
+        assertEquals(RecordingStatus.Recording, vm.state.value.status)
+    }
+}
+```
 
 ---
 

@@ -34,7 +34,9 @@ class AndroidModelManager(
         model: WhisperModel,
         onProgress: (Float) -> Unit,
     ) = withContext(Dispatchers.IO) {
-        val file = File(modelsDir, model.fileName)
+        val tempFile = File(modelsDir, model.fileName + ".tmp")
+        tempFile.delete()
+
         val url = URL(model.url)
         val connection = url.openConnection() as HttpURLConnection
         connection.connectTimeout = 15_000
@@ -43,7 +45,7 @@ class AndroidModelManager(
 
         val totalSize = connection.contentLengthLong
         val input = connection.inputStream
-        val output = FileOutputStream(file)
+        val output = FileOutputStream(tempFile)
         val buffer = ByteArray(8192)
         var bytesRead: Int
         var totalRead = 0L
@@ -59,11 +61,18 @@ class AndroidModelManager(
         } finally {
             output.close()
             input.close()
+            connection.disconnect()
         }
+
+        val finalFile = File(modelsDir, model.fileName)
+        finalFile.delete()
+        tempFile.renameTo(finalFile)
+        Unit
     }
 
     override suspend fun delete(model: WhisperModel) = withContext(Dispatchers.IO) {
         File(modelsDir, model.fileName).delete()
+        File(modelsDir, model.fileName + ".tmp").delete()
         Unit
     }
 
