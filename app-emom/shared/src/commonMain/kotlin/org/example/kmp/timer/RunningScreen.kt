@@ -44,7 +44,7 @@ fun RunningScreen(
         Spacer(Modifier.height(8.dp))
 
         Text(
-            text = "${state.currentRound} / ${state.totalRounds}",
+            text = Strings.roundsLabel(state.currentRound, state.totalRounds),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
         )
@@ -54,10 +54,10 @@ fun RunningScreen(
         TextButton(
             onClick = onAddRound,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            modifier = Modifier.semantics { contentDescription = "Add one more minute" }
+            modifier = Modifier.semantics { contentDescription = Strings.ADD_ROUND_DESC }
         ) {
             Text(
-                "+ add minute",
+                Strings.ADD_MINUTE,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f)
             )

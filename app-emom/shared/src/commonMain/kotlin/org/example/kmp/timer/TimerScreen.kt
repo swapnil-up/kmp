@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,9 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
@@ -63,16 +64,16 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
     if (showExitDialog) {
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
-            title = { Text("Exit workout?") },
-            text = { Text("Your progress will be lost.") },
+            title = { Text(Strings.EXIT_DIALOG_TITLE) },
+            text = { Text(Strings.EXIT_DIALOG_BODY) },
             confirmButton = {
                 TextButton(onClick = {
                     showExitDialog = false
                     viewModel.reset()
-                }) { Text("Exit") }
+                }) { Text(Strings.EXIT) }
             },
             dismissButton = {
-                TextButton(onClick = { showExitDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showExitDialog = false }) { Text(Strings.CANCEL) }
             }
         )
     }
@@ -93,13 +94,12 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(12.dp)
-                    .semantics { contentDescription = "Back" }
+                    .semantics { contentDescription = Strings.BACK_DESC }
             ) {
-                Text(
-                    text = "←",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Light,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
             }
         }

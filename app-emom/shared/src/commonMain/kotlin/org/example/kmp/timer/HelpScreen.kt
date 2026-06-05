@@ -10,7 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.example.kmp.theme.Dims
 
@@ -36,18 +40,17 @@ fun HelpScreen(onBack: () -> Unit) {
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.semantics { contentDescription = "Back to timer" }
+                modifier = Modifier.semantics { contentDescription = Strings.HELP_BACK_DESC }
             ) {
-                Text(
-                    text = "←",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Light,
-                    color = onSurface
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = onSurface
                 )
             }
             Spacer(Modifier.width(Dims.sm))
             Text(
-                text = "What is EMOM?",
+                text = Strings.HELP_TITLE,
                 style = MaterialTheme.typography.titleMedium,
                 color = onSurface
             )
@@ -60,9 +63,7 @@ fun HelpScreen(onBack: () -> Unit) {
                 .padding(horizontal = Dims.md)
         ) {
             Text(
-                text = "EMOM stands for \"Every Minute on the Minute\". " +
-                        "At the start of each minute, you perform a set of exercises. " +
-                        "Any time left in that minute is your rest period.",
+                text = Strings.HELP_INTRO,
                 style = MaterialTheme.typography.bodyLarge,
                 color = onSurface.copy(alpha = 0.7f)
             )
@@ -72,42 +73,42 @@ fun HelpScreen(onBack: () -> Unit) {
             Spacer(Modifier.height(Dims.md))
 
             Text(
-                text = "How the timer works",
+                text = Strings.HOW_TITLE,
                 style = MaterialTheme.typography.titleMedium,
                 color = onSurface
             )
             Spacer(Modifier.height(Dims.sm))
 
-            HelpItem("Minutes", "Total workout duration (1–99)")
-            HelpItem("Count-in", "Seconds before the first round starts. Audio plays on the last 3 ticks.")
-            HelpItem("Warnings", "Optional mid-round alerts at 5s, 10s, 15s, or 30s")
-            HelpItem("Round counter", "Shows current round / total rounds")
-            HelpItem("+ add minute", "Extends the workout by one extra round while running")
-            HelpItem("Settings (...)", "Configure count-in, warnings, sound, haptic, theme, and view history")
+            HelpItem(Strings.HELP_MINUTES, Strings.HELP_MINUTES_DESC)
+            HelpItem(Strings.HELP_COUNT_IN, Strings.HELP_COUNT_IN_DESC)
+            HelpItem(Strings.HELP_WARNINGS, Strings.HELP_WARNINGS_DESC)
+            HelpItem(Strings.HELP_ROUNDS, Strings.HELP_ROUNDS_DESC)
+            HelpItem(Strings.HELP_ADD, Strings.HELP_ADD_DESC)
+            HelpItem(Strings.HELP_SETTINGS, Strings.HELP_SETTINGS_DESC)
 
             Spacer(Modifier.height(Dims.lg))
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
             Text(
-                text = "Tips",
+                text = Strings.TIPS_TITLE,
                 style = MaterialTheme.typography.titleMedium,
                 color = onSurface
             )
             Spacer(Modifier.height(Dims.sm))
 
             Text(
-                text = "• Set up to 99 minutes total duration",
+                text = Strings.TIP_1,
                 style = MaterialTheme.typography.bodyLarge,
                 color = onSurface.copy(alpha = 0.7f)
             )
             Text(
-                text = "• Count-in can be as short as 3 seconds or as long as 60 seconds",
+                text = Strings.TIP_2,
                 style = MaterialTheme.typography.bodyLarge,
                 color = onSurface.copy(alpha = 0.7f)
             )
             Text(
-                text = "• Multiple warnings can be active at the same time",
+                text = Strings.TIP_3,
                 style = MaterialTheme.typography.bodyLarge,
                 color = onSurface.copy(alpha = 0.7f)
             )
@@ -123,13 +124,13 @@ private fun HelpItem(label: String, description: String) {
 
     Row(modifier = Modifier.padding(vertical = Dims.xs)) {
         Text(
-            text = "• $label — ",
+            text = "• ",
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
             color = onSurface.copy(alpha = 0.7f)
         )
         Text(
-            text = description,
+            text = Strings.helpItem(label, description),
             style = MaterialTheme.typography.bodyLarge,
             color = onSurface.copy(alpha = 0.5f)
         )

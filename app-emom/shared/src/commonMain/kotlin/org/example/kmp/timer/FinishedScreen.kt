@@ -23,7 +23,7 @@ fun FinishedScreen(state: TimerState.Finished) {
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "DONE",
+            text = Strings.DONE,
             style = MaterialTheme.typography.labelSmall,
             letterSpacing = 4.sp,
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.35f)

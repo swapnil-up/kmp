@@ -6,12 +6,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -22,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,19 +42,18 @@ fun IdleScreen(
     var minutes by remember { mutableStateOf(viewModel.durationMinutes.toString()) }
     val onSurface = MaterialTheme.colorScheme.onSurface
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().imePadding()) {
         IconButton(
             onClick = onSettings,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(Dims.sm)
-                .semantics { contentDescription = "Open settings" }
+                .semantics { contentDescription = Strings.SETTINGS_ICON_DESC }
         ) {
-            Text(
-                text = "...",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = onSurface.copy(alpha = 0.25f)
+            Icon(
+                imageVector = Icons.Filled.Settings,
+                contentDescription = null,
+                tint = onSurface.copy(alpha = 0.25f)
             )
         }
 
@@ -59,13 +62,12 @@ fun IdleScreen(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(Dims.sm)
-                .semantics { contentDescription = "Open help" }
+                .semantics { contentDescription = Strings.HELP_ICON_DESC }
         ) {
-            Text(
-                text = "?",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = onSurface.copy(alpha = 0.25f)
+            Icon(
+                imageVector = Icons.Filled.Help,
+                contentDescription = null,
+                tint = onSurface.copy(alpha = 0.25f)
             )
         }
 
@@ -74,16 +76,16 @@ fun IdleScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.weight(2f))
 
             Text(
-                text = "EMOM",
+                text = Strings.EMOM,
                 style = MaterialTheme.typography.labelSmall,
                 letterSpacing = 4.sp,
                 color = onSurface.copy(alpha = 0.35f)
             )
 
-            Spacer(Modifier.height(Dims.lg))
+            Spacer(Modifier.height(Dims.md))
 
             OutlinedTextField(
                 value = minutes,
@@ -106,10 +108,10 @@ fun IdleScreen(
                 ),
                 modifier = Modifier
                     .width(180.dp)
-                    .semantics { contentDescription = "Workout duration in minutes" }
+                    .semantics { contentDescription = Strings.DURATION_FIELD_DESC }
             )
 
-            Spacer(Modifier.height(Dims.lg))
+            Spacer(Modifier.height(Dims.md))
 
             Button(
                 onClick = {
@@ -125,10 +127,10 @@ fun IdleScreen(
                 modifier = Modifier
                     .height(52.dp)
                     .width(180.dp)
-                    .semantics { contentDescription = "Start workout" }
+                    .semantics { contentDescription = Strings.START_BUTTON_DESC }
             ) {
                 Text(
-                    "START",
+                    Strings.START,
                     style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 1.sp
                 )

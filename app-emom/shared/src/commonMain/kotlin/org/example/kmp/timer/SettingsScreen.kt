@@ -11,13 +11,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -47,7 +51,7 @@ fun SettingsScreen(
 
     LaunchedEffect(Unit) { viewModel.loadSessions() }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().imePadding()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -56,18 +60,17 @@ fun SettingsScreen(
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.semantics { contentDescription = "Back to timer" }
+                modifier = Modifier.semantics { contentDescription = Strings.SETTINGS_BACK_DESC }
             ) {
-                Text(
-                    text = "←",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Light,
-                    color = onSurface
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = null,
+                    tint = onSurface
                 )
             }
             Spacer(Modifier.width(Dims.sm))
             Text(
-                text = "Settings",
+                text = Strings.SETTINGS_TITLE,
                 style = MaterialTheme.typography.titleMedium,
                 color = onSurface
             )
@@ -79,14 +82,14 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dims.md)
         ) {
-            SectionHeader("Timer")
+            SectionHeader(Strings.TIMER_SECTION)
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Dims.sm + 4.dp)
             ) {
                 Text(
-                    text = "Count-in",
+                    text = Strings.COUNT_IN,
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurface.copy(alpha = 0.5f)
                 )
@@ -108,7 +111,7 @@ fun SettingsScreen(
                     ),
                     suffix = {
                         Text(
-                            "s",
+                            Strings.SECONDS_SUFFIX,
                             style = MaterialTheme.typography.bodySmall,
                             color = onSurface.copy(alpha = 0.3f)
                         )
@@ -120,14 +123,14 @@ fun SettingsScreen(
                     ),
                     modifier = Modifier
                         .width(80.dp)
-                        .semantics { contentDescription = "Count-in seconds" }
+                        .semantics { contentDescription = Strings.COUNT_IN_DESC }
                 )
             }
 
             Spacer(Modifier.height(Dims.md))
 
             Text(
-                text = "Warnings",
+                text = Strings.WARNINGS,
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurface.copy(alpha = 0.5f)
             )
@@ -148,13 +151,9 @@ fun SettingsScreen(
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .clickable { viewModel.toggleWarning(seconds) }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .padding(horizontal = 12.dp, vertical = Dims.sm)
                             .semantics {
-                                contentDescription = if (isActive) {
-                                    "${seconds} second warning, active"
-                                } else {
-                                    "${seconds} second warning"
-                                }
+                                contentDescription = Strings.warningDesc(seconds, isActive)
                             }
                     ) {
                         Text(
@@ -175,16 +174,16 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader("Alerts")
+            SectionHeader(Strings.ALERTS_SECTION)
 
             SettingsToggle(
-                label = "Sound",
+                label = Strings.SOUND,
                 enabled = viewModel.soundEnabled,
                 onToggle = { viewModel.toggleSound() }
             )
             Spacer(Modifier.height(Dims.sm))
             SettingsToggle(
-                label = "Haptic",
+                label = Strings.HAPTIC,
                 enabled = viewModel.hapticEnabled,
                 onToggle = { viewModel.toggleHaptic() }
             )
@@ -193,10 +192,10 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader("Appearance")
+            SectionHeader(Strings.APPEARANCE_SECTION)
 
             Text(
-                text = "Theme",
+                text = Strings.THEME,
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurface.copy(alpha = 0.5f)
             )
@@ -210,11 +209,11 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader("History")
+            SectionHeader(Strings.HISTORY_SECTION)
 
             if (viewModel.sessions.isEmpty()) {
                 Text(
-                    text = "No sessions yet — finish a workout to see it here",
+                    text = Strings.NO_SESSIONS,
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurface.copy(alpha = 0.2f)
                 )
@@ -226,7 +225,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "${session.duration_minutes}min · ${session.rounds_completed} rounds",
+                                text = Strings.sessionLabel(session.duration_minutes, session.rounds_completed),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = onSurface.copy(alpha = 0.5f)
                             )
@@ -268,7 +267,7 @@ private fun SettingsToggle(
             .fillMaxWidth()
             .clickable(onClick = onToggle)
             .padding(vertical = Dims.xs)
-            .semantics { contentDescription = "$label, ${if (enabled) "on" else "off"}" },
+            .semantics { contentDescription = Strings.toggleDesc(label, enabled) },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -278,7 +277,7 @@ private fun SettingsToggle(
             color = onSurface.copy(alpha = 0.5f)
         )
         Text(
-            text = if (enabled) "On" else "Off",
+            text = if (enabled) Strings.ON else Strings.OFF,
             style = MaterialTheme.typography.bodySmall,
             fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
             color = if (enabled) onSurface.copy(alpha = 0.7f) else onSurface.copy(alpha = 0.25f)
