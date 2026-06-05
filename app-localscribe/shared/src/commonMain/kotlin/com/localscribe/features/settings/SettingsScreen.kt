@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.localscribe.theme.ThemeMode
 import com.localscribe.transcription.WhisperModel
@@ -41,7 +43,6 @@ fun SettingsScreen(
     val vm = koinInject<SettingsViewModel>()
     val state by vm.state.collectAsState()
 
-
     var selectedTheme by remember { mutableStateOf(vm.getThemeMode()) }
 
     Column(
@@ -51,141 +52,193 @@ fun SettingsScreen(
             .verticalScroll(rememberScrollState()),
     ) {
         Text(
-            "Theme",
-            style = MaterialTheme.typography.headlineMedium,
+            "Settings",
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontWeight = FontWeight.Bold,
+            ),
         )
-        Spacer(Modifier.height(8.dp))
-        Column(Modifier.selectableGroup()) {
-            ThemeMode.entries.forEach { mode ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .selectable(
-                            selected = selectedTheme == mode,
-                            onClick = {
-                                selectedTheme = mode
-                                vm.setThemeMode(mode)
-                                onThemeChanged(mode)
-                            },
-                            role = Role.RadioButton,
-                        )
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    RadioButton(
-                        selected = selectedTheme == mode,
-                        onClick = null,
-                    )
-                    Text(
-                        text = mode.name,
-                        modifier = Modifier.padding(start = 12.dp),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
+
+        Spacer(Modifier.height(20.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    "Theme",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+                Spacer(Modifier.height(8.dp))
+                Column(Modifier.selectableGroup()) {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .selectable(
+                                    selected = selectedTheme == mode,
+                                    onClick = {
+                                        selectedTheme = mode
+                                        vm.setThemeMode(mode)
+                                        onThemeChanged(mode)
+                                    },
+                                    role = Role.RadioButton,
+                                )
+                                .padding(horizontal = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(
+                                selected = selectedTheme == mode,
+                                onClick = null,
+                            )
+                            Text(
+                                text = when (mode) {
+                                    ThemeMode.System -> "Follow system"
+                                    ThemeMode.Light -> "Light"
+                                    ThemeMode.Dark -> "Dark"
+                                },
+                                modifier = Modifier.padding(start = 12.dp),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(16.dp))
 
-        Text(
-            "Speech Model",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Whisper runs on-device. Download a model to start transcribing.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(24.dp))
-
-        state.error?.let { msg ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.errorContainer
-                ),
-            ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = msg,
-                    modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    "Speech Model",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
                 )
-            }
-            Spacer(Modifier.height(8.dp))
-        }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Whisper runs on-device. Download a model to start transcribing.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
 
-        @Suppress("UNUSED_VARIABLE")
-        val refresh = vm.refreshKey()
-
-        WhisperModel.ALL.forEach { model ->
-            val isDownloaded = vm.isDownloaded(model)
-            val isDownloading = state.downloadingModel == model.fileName
-
-            Card(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
+                state.error?.let { msg ->
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                        ),
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = model.name,
-                                style = MaterialTheme.typography.titleMedium,
+                        Text(
+                            text = msg,
+                            modifier = Modifier.padding(12.dp).fillMaxWidth(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                @Suppress("UNUSED_VARIABLE")
+                val refresh = vm.refreshKey()
+
+                WhisperModel.ALL.forEachIndexed { index, model ->
+                    if (index > 0) {
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        )
+                    }
+
+                    val isDownloaded = vm.isDownloaded(model)
+                    val isDownloading = state.downloadingModel == model.fileName
+
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = model.name,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                Text(
+                                    text = "${model.fileSizeMb} MB",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (isDownloaded) {
+                                TextButton(onClick = { vm.deleteModel(model) }) {
+                                    Text("Delete", color = MaterialTheme.colorScheme.error)
+                                }
+                            } else if (isDownloading) {
+                                TextButton(onClick = { vm.cancelDownload() }) {
+                                    Text("Cancel")
+                                }
+                            } else {
+                                Button(onClick = { vm.downloadModel(model) }) {
+                                    Text("Download")
+                                }
+                            }
+                        }
+                        if (isDownloading) {
+                            Spacer(Modifier.height(8.dp))
+                            LinearProgressIndicator(
+                                progress = { state.downloadProgress },
+                                modifier = Modifier.fillMaxWidth().height(4.dp),
                             )
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                text = "${model.fileSizeMb} MB",
-                                style = MaterialTheme.typography.bodySmall,
+                                text = "${(state.downloadProgress * 100).toInt()}%",
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        if (isDownloaded) {
-                            TextButton(onClick = { vm.deleteModel(model) }) {
-                                Text("Delete")
-                            }
-                        } else if (isDownloading) {
-                            TextButton(onClick = { vm.cancelDownload() }) {
-                                Text("Cancel")
-                            }
-                        } else {
-                            Button(onClick = { vm.downloadModel(model) }) {
-                                Text("Download")
-                            }
-                        }
-                    }
-                    if (isDownloading) {
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            progress = { state.downloadProgress },
-                            modifier = Modifier.fillMaxWidth().height(6.dp),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "${(state.downloadProgress * 100).toInt()}%",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                 }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    "About",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                    ),
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "LocalScribe uses whisper.cpp for offline speech recognition. "
+                            + "All audio processing stays on your device.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
 
         Spacer(Modifier.height(32.dp))
-        Text(
-            "About",
-            style = MaterialTheme.typography.headlineMedium,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "LocalScribe uses whisper.cpp for offline speech recognition. "
-                    + "All audio processing stays on your device.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

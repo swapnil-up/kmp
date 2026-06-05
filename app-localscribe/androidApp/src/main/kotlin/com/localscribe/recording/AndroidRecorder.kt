@@ -3,6 +3,7 @@ package com.localscribe.recording
 import android.content.Context
 import android.media.MediaRecorder
 import android.os.Build
+import android.util.Log
 import com.localscribe.features.recording.Recorder
 import java.io.File
 import java.text.SimpleDateFormat
@@ -57,13 +58,7 @@ class AndroidRecorder(
     }
 
     override fun stop() {
-        mediaRecorder?.apply {
-            try {
-                stop()
-            } catch (_: Exception) { }
-            release()
-        }
-        mediaRecorder = null
+        releaseExisting()
     }
 
     override fun release() {
@@ -71,12 +66,15 @@ class AndroidRecorder(
     }
 
     private fun releaseExisting() {
-        mediaRecorder?.apply {
-            try {
-                stop()
-            } catch (_: Exception) { }
-            release()
+        val mr = mediaRecorder ?: return
+        try {
+            mr.stop()
+        } catch (e: IllegalStateException) {
+            // expected if recorder was never started or already stopped
+        } catch (e: Exception) {
+            Log.e("AndroidRecorder", "stop failed", e)
         }
+        mr.release()
         mediaRecorder = null
     }
 }

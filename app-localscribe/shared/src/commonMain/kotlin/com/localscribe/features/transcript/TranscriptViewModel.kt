@@ -3,7 +3,7 @@ package com.localscribe.features.transcript
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.localscribe.PlatformActions
-import com.localscribe.data.TranscriptRepository
+import com.localscribe.domain.TranscriptRepository
 import com.localscribe.domain.TranscriptModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -20,7 +20,9 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,7 +76,13 @@ fun TranscriptScreen(
                     title = { Text(t.title, maxLines = 1) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
-                            Text("\u2190", style = MaterialTheme.typography.titleLarge)
+                            Text(
+                                "\u2190",
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    fontWeight = FontWeight.Bold,
+                                ),
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -102,7 +111,7 @@ fun TranscriptScreen(
                     )
                 }
 
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(16.dp))
 
                 Row(
                     modifier = Modifier
@@ -130,7 +139,7 @@ fun TranscriptScreen(
                     }
                 }
 
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(20.dp))
 
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),

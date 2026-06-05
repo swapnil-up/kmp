@@ -1,6 +1,7 @@
 package com.localscribe.features.transcript
 
 import android.content.Context
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
@@ -22,7 +23,9 @@ actual fun rememberExportTxtLauncher(
                 context.contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(currentContent.value.toByteArray(Charsets.UTF_8))
                 }
-            } catch (_: Exception) { }
+            } catch (e: Exception) {
+                        Log.e("ExportTxt", "Failed to export transcript", e)
+                    }
         }
     }
     return { launcher.launch(filename) }

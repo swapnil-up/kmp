@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.localscribe.clock.Clock
 import com.localscribe.currentTimeIsoString
-import com.localscribe.data.TranscriptRepository
+import com.localscribe.domain.TranscriptRepository
 import com.localscribe.transcription.ModelManager
 import com.localscribe.transcription.TranscriptionEngine
 import com.localscribe.transcription.WhisperModel
