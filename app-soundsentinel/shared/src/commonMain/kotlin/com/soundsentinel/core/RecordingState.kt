@@ -11,16 +11,19 @@ sealed interface RecordingState {
     ) : RecordingState
 
     data class Recording(
+        val sessionId: Uuid,
         val clipId: Uuid,
         val startedAt: Instant
     ) : RecordingState
 
     data class Trailing(
+        val sessionId: Uuid,
         val clipId: Uuid,
         val silenceStarted: Instant
     ) : RecordingState
 
     data class Finalizing(
+        val sessionId: Uuid,
         val clipId: Uuid
     ) : RecordingState
 }

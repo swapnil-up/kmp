@@ -45,7 +45,7 @@ class RecordingStateMachineTest {
 
     @Test
     fun `stop monitoring from Recording returns to Off with cleanup`() {
-        val recording = RecordingState.Recording(clipId, timestamp)
+        val recording = RecordingState.Recording(sessionId, clipId, timestamp)
         val result = machine.reduce(recording, RecordingEvent.StopMonitoring)
         assertEquals(RecordingState.Off, result.newState)
         assertEquals(
@@ -56,7 +56,7 @@ class RecordingStateMachineTest {
 
     @Test
     fun `stop monitoring from Trailing returns to Off with cleanup`() {
-        val trailing = RecordingState.Trailing(clipId, timestamp)
+        val trailing = RecordingState.Trailing(sessionId, clipId, timestamp)
         val result = machine.reduce(trailing, RecordingEvent.StopMonitoring)
         assertEquals(RecordingState.Off, result.newState)
         assertEquals(
@@ -67,7 +67,7 @@ class RecordingStateMachineTest {
 
     @Test
     fun `stop monitoring from Finalizing returns to Off with EndSession`() {
-        val finalizing = RecordingState.Finalizing(clipId)
+        val finalizing = RecordingState.Finalizing(sessionId, clipId)
         val result = machine.reduce(finalizing, RecordingEvent.StopMonitoring)
         assertEquals(RecordingState.Off, result.newState)
         assertEquals(listOf(RecordingEffect.EndSession), result.effects)
@@ -99,7 +99,7 @@ class RecordingStateMachineTest {
 
     @Test
     fun `sound detected while Trailing returns to Recording`() {
-        val trailing = RecordingState.Trailing(clipId, timestamp)
+        val trailing = RecordingState.Trailing(sessionId, clipId, timestamp)
         val result = machine.reduce(
             trailing,
             RecordingEvent.SoundDetected(clipId, timestamp)
@@ -110,7 +110,7 @@ class RecordingStateMachineTest {
 
     @Test
     fun `sound detected while Recording is ignored`() {
-        val recording = RecordingState.Recording(clipId, timestamp)
+        val recording = RecordingState.Recording(sessionId, clipId, timestamp)
         val result = machine.reduce(recording, RecordingEvent.SoundDetected(clipId, timestamp))
         assertEquals(recording, result.newState)
         assertTrue(result.effects.isEmpty())
@@ -125,25 +125,26 @@ class RecordingStateMachineTest {
 
     @Test
     fun `sound lost while Recording transitions to Trailing`() {
-        val recording = RecordingState.Recording(clipId, timestamp)
-        val result = machine.reduce(recording, RecordingEvent.SoundLost)
+        val recording = RecordingState.Recording(sessionId, clipId, timestamp)
+        val result = machine.reduce(recording, RecordingEvent.SoundLost(timestamp))
         assertTrue(result.newState is RecordingState.Trailing)
         val trailing = result.newState as RecordingState.Trailing
         assertEquals(clipId, trailing.clipId)
+        assertEquals(timestamp, trailing.silenceStarted)
         assertTrue(result.effects.isEmpty())
     }
 
     @Test
     fun `sound lost while Monitoring is ignored`() {
         val monitoring = RecordingState.Monitoring(sessionId)
-        val result = machine.reduce(monitoring, RecordingEvent.SoundLost)
+        val result = machine.reduce(monitoring, RecordingEvent.SoundLost(timestamp))
         assertEquals(monitoring, result.newState)
         assertTrue(result.effects.isEmpty())
     }
 
     @Test
     fun `tail expired while Trailing transitions to Finalizing`() {
-        val trailing = RecordingState.Trailing(clipId, timestamp)
+        val trailing = RecordingState.Trailing(sessionId, clipId, timestamp)
         val result = machine.reduce(trailing, RecordingEvent.TailExpired)
         assertTrue(result.newState is RecordingState.Finalizing)
         val finalizing = result.newState as RecordingState.Finalizing
@@ -164,9 +165,10 @@ class RecordingStateMachineTest {
 
     @Test
     fun `finalization complete while Finalizing returns to Monitoring`() {
-        val finalizing = RecordingState.Finalizing(clipId)
+        val finalizing = RecordingState.Finalizing(sessionId, clipId)
         val result = machine.reduce(finalizing, RecordingEvent.FinalizationComplete)
         assertTrue(result.newState is RecordingState.Monitoring)
+        assertEquals(sessionId, (result.newState as RecordingState.Monitoring).sessionId)
         assertEquals(listOf(RecordingEffect.NotifyUi), result.effects)
     }
 
@@ -190,9 +192,9 @@ class RecordingStateMachineTest {
         val states = listOf(
             RecordingState.Off,
             RecordingState.Monitoring(sessionId),
-            RecordingState.Recording(clipId, timestamp),
-            RecordingState.Trailing(clipId, timestamp),
-            RecordingState.Finalizing(clipId)
+            RecordingState.Recording(sessionId, clipId, timestamp),
+            RecordingState.Trailing(sessionId, clipId, timestamp),
+            RecordingState.Finalizing(sessionId, clipId)
         )
         for (state in states) {
             val result = machine.reduce(state, RecordingEvent.Error(RuntimeException("test")))
@@ -208,7 +210,7 @@ class RecordingStateMachineTest {
         val s2 = machine.reduce(s1.newState, RecordingEvent.SoundDetected(clipId, timestamp))
         assertTrue(s2.newState is RecordingState.Recording)
 
-        val s3 = machine.reduce(s2.newState, RecordingEvent.SoundLost)
+        val s3 = machine.reduce(s2.newState, RecordingEvent.SoundLost(timestamp))
         assertTrue(s3.newState is RecordingState.Trailing)
 
         val s4 = machine.reduce(s3.newState, RecordingEvent.TailExpired)
@@ -234,7 +236,7 @@ class RecordingStateMachineTest {
         )
         val firstClipId = (recorded.newState as RecordingState.Recording).clipId
 
-        val trailing = machine.reduce(recorded.newState, RecordingEvent.SoundLost)
+        val trailing = machine.reduce(recorded.newState, RecordingEvent.SoundLost(timestamp))
 
         val secondClipId = Uuid.random()
         val reRecorded = machine.reduce(

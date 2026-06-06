@@ -15,7 +15,7 @@ object RecordingStateMachine {
             is RecordingEvent.StartMonitoring -> onStartMonitoring(current, event)
             is RecordingEvent.StopMonitoring -> onStopMonitoring(current)
             is RecordingEvent.SoundDetected -> onSoundDetected(current, event)
-            is RecordingEvent.SoundLost -> onSoundLost(current)
+            is RecordingEvent.SoundLost -> onSoundLost(current, event)
             is RecordingEvent.TailExpired -> onTailExpired(current)
             is RecordingEvent.FinalizationComplete -> onFinalizationComplete(current)
             is RecordingEvent.RecoveryComplete -> onRecoveryComplete(current, event)
@@ -77,6 +77,7 @@ object RecordingStateMachine {
         return when (current) {
             is RecordingState.Monitoring -> Transition(
                 newState = RecordingState.Recording(
+                    sessionId = current.sessionId,
                     clipId = event.clipId,
                     startedAt = event.timestamp
                 ),
@@ -89,6 +90,7 @@ object RecordingStateMachine {
 
             is RecordingState.Trailing -> Transition(
                 newState = RecordingState.Recording(
+                    sessionId = current.sessionId,
                     clipId = event.clipId,
                     startedAt = event.timestamp
                 ),
@@ -103,14 +105,18 @@ object RecordingStateMachine {
         }
     }
 
-    private fun onSoundLost(current: RecordingState): Transition {
+    private fun onSoundLost(
+        current: RecordingState,
+        event: RecordingEvent.SoundLost,
+    ): Transition {
         if (current !is RecordingState.Recording) {
             return Transition(current, emptyList())
         }
         return Transition(
             newState = RecordingState.Trailing(
+                sessionId = current.sessionId,
                 clipId = current.clipId,
-                silenceStarted = current.startedAt
+                silenceStarted = event.timestamp
             ),
             effects = emptyList()
         )
@@ -121,7 +127,7 @@ object RecordingStateMachine {
             return Transition(current, emptyList())
         }
         return Transition(
-            newState = RecordingState.Finalizing(clipId = current.clipId),
+            newState = RecordingState.Finalizing(sessionId = current.sessionId, clipId = current.clipId),
             effects = listOf(
                 RecordingEffect.CloseClip,
                 RecordingEffect.StopWriter
@@ -134,7 +140,7 @@ object RecordingStateMachine {
             return Transition(current, emptyList())
         }
         return Transition(
-            newState = RecordingState.Monitoring(sessionId = current.clipId),
+            newState = RecordingState.Monitoring(sessionId = current.sessionId),
             effects = listOf(RecordingEffect.NotifyUi)
         )
     }
