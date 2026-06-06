@@ -1,0 +1,53 @@
+CREATE TABLE AudioClip (
+    id TEXT NOT NULL PRIMARY KEY,
+    session_id TEXT NOT NULL,
+    path TEXT NOT NULL,
+    format TEXT NOT NULL,
+    sample_rate INTEGER NOT NULL DEFAULT 16000,
+    channels INTEGER NOT NULL DEFAULT 1,
+    bits_per_sample INTEGER NOT NULL DEFAULT 16,
+    duration_ms INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    FOREIGN KEY(session_id) REFERENCES Session(id) ON DELETE CASCADE
+);
+
+selectAll:
+SELECT * FROM AudioClip ORDER BY created_at DESC;
+
+selectById:
+SELECT * FROM AudioClip WHERE id = ?;
+
+selectBySession:
+SELECT * FROM AudioClip WHERE session_id = ? ORDER BY created_at;
+
+selectByStatus:
+SELECT * FROM AudioClip WHERE status = ? ORDER BY created_at;
+
+selectPending:
+SELECT * FROM AudioClip WHERE status = 'RECORDING' OR status = 'FINALIZING';
+
+insert:
+INSERT INTO AudioClip(id, session_id, path, format, sample_rate, channels, bits_per_sample, duration_ms, status, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+updateStatus:
+UPDATE AudioClip SET status = ? WHERE id = ?;
+
+updateDurationAndStatus:
+UPDATE AudioClip SET duration_ms = ?, status = ? WHERE id = ?;
+
+updatePathAndStatus:
+UPDATE AudioClip SET path = ?, status = ? WHERE id = ?;
+
+deleteById:
+DELETE FROM AudioClip WHERE id = ?;
+
+deleteBySession:
+DELETE FROM AudioClip WHERE session_id = ?;
+
+countBySession:
+SELECT COUNT(*) FROM AudioClip WHERE session_id = ?;
+
+countPending:
+SELECT COUNT(*) FROM AudioClip WHERE status = 'RECORDING' OR status = 'FINALIZING';

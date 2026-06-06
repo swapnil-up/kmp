@@ -24,6 +24,7 @@ class RecordingEngine(
     val analysisWindow: Int = DEFAULT_ANALYSIS_WINDOW,
     private val tailTimeoutMs: Long = DEFAULT_TAIL_TIMEOUT_MS,
 ) {
+    @Volatile
     private var state: RecordingState = RecordingState.Off
     private var _sessionId: Uuid? = null
 
@@ -87,7 +88,7 @@ class RecordingEngine(
         const val DEFAULT_ANALYSIS_WINDOW = SAMPLE_RATE / (1000 / ANALYSIS_INTERVAL_MS.toInt()) // 1600 samples
         const val DEFAULT_BUFFER_CAPACITY = SAMPLE_RATE * 7 // 7-second prebuffer
         const val DEFAULT_TAIL_TIMEOUT_MS = 5000L
-        const val DEFAULT_TRIGGER_THRESHOLD = 0.3f
-        const val DEFAULT_RELEASE_THRESHOLD = 0.15f
+        const val DEFAULT_TRIGGER_THRESHOLD = 0.05f
+        const val DEFAULT_RELEASE_THRESHOLD = 0.02f
     }
 }

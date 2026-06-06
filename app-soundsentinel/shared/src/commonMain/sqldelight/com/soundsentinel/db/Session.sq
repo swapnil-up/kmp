@@ -1,0 +1,39 @@
+CREATE TABLE Session (
+    id TEXT NOT NULL PRIMARY KEY,
+    start_time INTEGER NOT NULL,
+    end_time INTEGER,
+    status TEXT NOT NULL,
+    label TEXT NOT NULL DEFAULT '',
+    mode TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM Session ORDER BY start_time DESC;
+
+selectById:
+SELECT * FROM Session WHERE id = ?;
+
+selectActive:
+SELECT * FROM Session WHERE status = 'ACTIVE' LIMIT 1;
+
+selectByStatus:
+SELECT * FROM Session WHERE status = ? ORDER BY start_time DESC;
+
+insert:
+INSERT INTO Session(id, start_time, status, label, mode)
+VALUES (?, ?, ?, ?, ?);
+
+updateEndTime:
+UPDATE Session SET end_time = ? WHERE id = ?;
+
+updateStatus:
+UPDATE Session SET status = ? WHERE id = ?;
+
+closeSession:
+UPDATE Session SET end_time = ?, status = 'CLOSED' WHERE id = ?;
+
+deleteById:
+DELETE FROM Session WHERE id = ?;
+
+count:
+SELECT COUNT(*) FROM Session;
