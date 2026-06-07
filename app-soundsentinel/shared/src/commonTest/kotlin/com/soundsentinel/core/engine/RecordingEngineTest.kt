@@ -2,6 +2,7 @@ package com.soundsentinel.core.engine
 
 import com.soundsentinel.core.RecordingEffect
 import com.soundsentinel.core.RecordingState
+import com.soundsentinel.core.Settings
 import com.soundsentinel.core.audio.TriggerDetector
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -20,10 +21,17 @@ class RecordingEngineTest {
 
     private fun createEngine(
         tailTimeoutMs: Long = RecordingEngine.DEFAULT_TAIL_TIMEOUT_MS,
-    ) = RecordingEngine(
-        detector = TriggerDetector(0.3f, 0.15f, smoothingWindow = 1),
-        tailTimeoutMs = tailTimeoutMs,
-    )
+    ): RecordingEngine {
+        val engine = RecordingEngine(
+            detector = TriggerDetector(0.3f, 0.15f, smoothingWindow = 1),
+        )
+        engine.updateSettings(Settings(
+            triggerThreshold = 0.3f,
+            releaseThreshold = 0.15f,
+            tailTimeoutMs = tailTimeoutMs,
+        ))
+        return engine
+    }
 
     @Test
     fun `initial state is Off`() {
@@ -66,7 +74,7 @@ class RecordingEngineTest {
         val effects = engine.processFrame(TestAudio.triggerLevel(), 0L)
         assertTrue(engine.currentState is RecordingState.Recording)
         assertEquals(
-            listOf(RecordingEffect.OpenClip, RecordingEffect.FlushPreBuffer, RecordingEffect.StartWriter),
+            listOf(RecordingEffect.OpenClip, RecordingEffect.StartWriter, RecordingEffect.FlushPreBuffer),
             effects,
         )
     }
@@ -97,7 +105,7 @@ class RecordingEngineTest {
     }
 
     @Test
-    fun `re-trigger during trailing returns to recording`() {
+    fun `re-trigger during trailing returns to recording without new clip`() {
         val engine = createEngine()
         engine.start(sessionId)
         engine.processFrame(TestAudio.triggerLevel(), 0L)
@@ -107,8 +115,9 @@ class RecordingEngineTest {
         val effects = engine.processFrame(TestAudio.triggerLevel(), frameMs * 2)
         assertTrue(engine.currentState is RecordingState.Recording)
         assertEquals(
-            listOf(RecordingEffect.OpenClip, RecordingEffect.FlushPreBuffer, RecordingEffect.StartWriter),
+            emptyList(),
             effects,
+            "Re-trigger during trailing should re-use existing clip, not open a new one",
         )
     }
 

@@ -26,7 +26,7 @@
 - [x] **1.6 — WAV recovery logic**
       RIFF/WAV header construction, file size calc, corruption edge cases
 
-- [x] **Exit criteria: 77 tests pass, no timing deps, no coroutines/flows in tested code, 100% deterministic**
+- [x] **Exit criteria: 77+105 tests pass, no timing deps, no coroutines/flows in tested code, 100% deterministic**
 
 ---
 
@@ -51,12 +51,6 @@
 - [x] **Exit criteria: 105 tests pass, deterministic output verified
       (identical inputs → identical effects)**
 
-> **BUG: Re-trigger from Trailing doesn't merge clips.**
-> The PRD says "if sound resumes during tail period: timer resets, current file remains open"
-> but the state machine creates a new OpenClip without CloseClip-ing the old one.
-> This means overlapping bursts produce orphan clips with status RECORDING that never finalize.
-> Fix: re-trigger from Trailing should either reuse the same clipId or CloseClip the old one first.
-
 ---
 
 ## Phase 3 — Android Integration
@@ -73,11 +67,16 @@
 - [x] **3.4 — Foreground service**
       Lifecycle binding, notification state sync
 
-- [ ] **3.5 — Crash recovery on startup**
-      Scan Pending clips, patch WAV headers, mark Recovered
+- [x] **3.5 — Crash recovery on startup**
+      `RecoveryManager` scans pending clips (RECORDING/FINALIZING),
+      reads WAV files, patches headers via `WavRecovery.createHeader()`,
+      calculates duration, marks as RECOVERED or CORRUPTED.
+      Runs automatically in service start before audio loop.
 
-- [ ] **3.6 — RecoveryLog table**
-      Log recovery events for debugging
+- [x] **3.6 — RecoveryLog table**
+      `RecoveryLogRepository` (interface + impl) wrapping SQLDelight
+      `RecoveryLog` table. Logs every recovery attempt with event type,
+      clip ID, and timestamp. Injected via Koin `platformModule`.
 
 ---
 
@@ -89,24 +88,51 @@
 - [x] **4.2 — Recordings list**
       Sessions with collapsible clips
 
-- [ ] **4.3 — Live signal meter / level indicator**
+- [x] **4.3 — Live signal meter / level indicator**
+      `SignalMeter` composable: animated bar (green/yellow/red) with
+      trigger (white) and release (faded) threshold markers. Polls
+      `engine.detector.smoothedLevel` every 200ms.
 
-- [ ] **4.4 — Settings screen**
-      Trigger sensitivity, tail duration, storage cap
+- [x] **4.4 — Settings screen**
+      Full-screen settings with sliders for trigger sensitivity
+      (1–50%), release threshold (auto-clamped below trigger),
+      and tail duration (1–30s). Read-only card for storage
+      limit and pre-buffer size. Settings apply live via
+      `engine.updateSettings()`.
 
-- [ ] **4.5 — Persist settings (DataStore)**
+- [x] **4.5 — Persist settings (SQLDelight)**
+      `AppSettings` table with single-row CHECK(id=1). `SettingsRepository`
+      (interface + impl) with `load()` / `save()`. Loaded on startup in
+      `LaunchedEffect` and applied to engine. Saved on every settings
+      change via `engine.updateSettings()`.
 
-- [ ] **4.6 — Playback**
-      Play, pause, seek for completed clips
+- [x] **4.6 — Playback**
+      `WavPlayer` wrapping `MediaPlayer` (play/pause/toggle/seek/stop).
+      Tap a completed clip to play; tap again to pause. Seek bar with
+      position/duration labels shown during playback. Polls playback
+      state every 200ms alongside engine state.
 
-- [ ] **4.7 — Export**
-      Single clip share, session ZIP, merged WAV
+- [x] **4.7 — Export**
+      `Exporter` (share single clip via FileProvider/Intent.ACTION_SEND).
+      `WavMerger` concatenates WAV data chunks into a single file.
+      `Merge & Share` button appears on sessions with >1 completed clip.
+      Exporter + WavPlayer registered in Koin DI.
+      FileProvider configured with clips/ and cache/ paths.
 
-- [ ] **4.8 — Notification improvements**
-      Elapsed timer, Stop Recording / Stop All actions
+- [x] **4.8 — Notification improvements**
+      Elapsed timer (MM:SS) shown in notification during Recording/Trailing.
+      Stop Recording action → force-closes current clip via new `ForceStopClip` event,
+      keeps session alive in Monitoring. Stop All action → stops service entirely.
+      Periodic notification updates every ~1s during active recording.
+      `PendingIntent.getService()` used for action PendingIntents (minSdk 26).
 
-- [ ] **4.9 — Storage management**
-      Retention policy, auto-cleanup, max storage cap
+- [x] **4.9 — Storage management**
+      Retention policy: auto-deletes clips older than `retentionDays` (default 14, configurable 1-365).
+      Storage cap: deletes oldest clips when total exceeds `storageLimitMb` (default 2048 MB).
+      Orphan cleanup: removes WAV files without DB entries on service startup.
+      `StorageManager` class in androidMain, injected via Koin.
+      Cleanup runs on service startup (after crash recovery).
+      Retention slider in Settings screen.
 
 - [ ] **4.10 — Hardware shortcuts**
       Double-press volume, notification action fallback
@@ -119,3 +145,13 @@
 
 - [ ] **4.13 — Real device validation**
       Overnight monitoring, crash recovery, background kill, storage pressure
+
+## Release Blockers
+
+- [x] Re-trigger during trailing reuses existing clip instead of creating orphaned clip
+  The PRD says "if sound resumes during tail period: timer resets, current file remains open".
+  The state machine suppresses CloseClip+OpenClip on re-trigger (no orphaned clips).
+  The tail-period silence is stripped by buffering frames during Trailing and discarding
+  the buffer on natural CloseClip (TailExpired). On re-trigger the buffer is flushed,
+  preserving pauses between speech bursts. On manual stop/force-stop the buffer is
+  flushed so the trailing silence is included.

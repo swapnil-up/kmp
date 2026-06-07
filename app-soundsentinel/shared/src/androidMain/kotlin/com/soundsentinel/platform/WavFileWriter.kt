@@ -12,6 +12,7 @@ class WavFileWriter(
 ) {
     private var output: RandomAccessFile? = null
     private var totalBytes: Long = 0
+    private var writeBuffer: ByteArray = ByteArray(0)
 
     val isOpen: Boolean get() = output != null
     val fileSize: Long get() = WavRecovery.HEADER_SIZE.toLong() + totalBytes
@@ -25,13 +26,14 @@ class WavFileWriter(
     fun write(samples: ShortArray) {
         val stream = output ?: return
         val byteCount = samples.size * 2
-        val bytes = ByteArray(byteCount)
+        if (writeBuffer.size < byteCount) writeBuffer = ByteArray(byteCount)
+        val bytes = writeBuffer
         for (i in samples.indices) {
             val s = samples[i].toInt()
             bytes[i * 2] = (s and 0xFF).toByte()
             bytes[i * 2 + 1] = (s shr 8 and 0xFF).toByte()
         }
-        stream.write(bytes)
+        stream.write(bytes, 0, byteCount)
         totalBytes += byteCount
     }
 

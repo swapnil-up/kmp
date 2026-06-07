@@ -6,6 +6,7 @@ import kotlin.uuid.Uuid
 
 interface AudioClipRepository {
     suspend fun create(clip: AudioClip)
+    suspend fun getAll(): List<AudioClip>
     suspend fun getById(id: Uuid): AudioClip?
     suspend fun getBySession(sessionId: Uuid): List<AudioClip>
     suspend fun getByStatus(status: ClipStatus): List<AudioClip>

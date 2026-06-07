@@ -2,6 +2,7 @@ package com.soundsentinel.core.engine
 
 import com.soundsentinel.core.RecordingEffect
 import com.soundsentinel.core.RecordingState
+import com.soundsentinel.core.Settings
 import com.soundsentinel.core.audio.TriggerDetector
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,10 +17,17 @@ class EngineScenarioTest {
         tailTimeoutMs: Long = RecordingEngine.DEFAULT_TAIL_TIMEOUT_MS,
         triggerThreshold: Float = 0.3f,
         releaseThreshold: Float = 0.15f,
-    ) = RecordingEngine(
-        detector = TriggerDetector(triggerThreshold, releaseThreshold, smoothingWindow = 1),
-        tailTimeoutMs = tailTimeoutMs,
-    )
+    ): RecordingEngine {
+        val engine = RecordingEngine(
+            detector = TriggerDetector(triggerThreshold, releaseThreshold, smoothingWindow = 1),
+        )
+        engine.updateSettings(Settings(
+            triggerThreshold = triggerThreshold,
+            releaseThreshold = releaseThreshold,
+            tailTimeoutMs = tailTimeoutMs,
+        ))
+        return engine
+    }
 
     @Test
     fun `full lifecycle silence-trigger-trail-finalize-monitoring`() {
@@ -38,14 +46,14 @@ class EngineScenarioTest {
         assertEquals(
             listOf(
                 RecordingEffect.OpenClip,
-                RecordingEffect.FlushPreBuffer,
                 RecordingEffect.StartWriter,
+                RecordingEffect.FlushPreBuffer,
                 RecordingEffect.CloseClip,
                 RecordingEffect.StopWriter,
                 RecordingEffect.NotifyUi,
             ),
             allEffects,
-            "Effects should be exactly: OpenClip, FlushPreBuffer, StartWriter, CloseClip, StopWriter, NotifyUi",
+            "Effects should be exactly: OpenClip, StartWriter, FlushPreBuffer, CloseClip, StopWriter, NotifyUi",
         )
     }
 
@@ -100,7 +108,7 @@ class EngineScenarioTest {
     }
 
     @Test
-    fun `bursts within tail window create multiple clips`() {
+    fun `bursts within tail window use same clip`() {
         val engine = createEngine(tailTimeoutMs = 500L)
         engine.start(sessionId)
         val loop = SimulatedAudioLoop(engine)
@@ -110,7 +118,7 @@ class EngineScenarioTest {
         val openCount = allEffects.count { it == RecordingEffect.OpenClip }
         val closeCount = allEffects.count { it == RecordingEffect.CloseClip }
 
-        assertEquals(3, openCount, "Each re-trigger creates a new clip (current behavior), got $openCount")
+        assertEquals(1, openCount, "Re-trigger during trailing should re-use existing clip, got $openCount")
         assertEquals(1, closeCount, "Only the final tail expiry closes a clip, got $closeCount")
     }
 
@@ -153,8 +161,8 @@ class EngineScenarioTest {
         assertTrue(openIdx >= 0, "OpenClip should be present")
         assertTrue(closeIdx >= 0, "CloseClip should be present")
         assertTrue(openIdx < closeIdx, "OpenClip ($openIdx) should come before CloseClip ($closeIdx)")
-        assertTrue(flushIdx < startWriterIdx || flushIdx < 0,
-            "FlushPreBuffer ($flushIdx) should come before StartWriter ($startWriterIdx)")
+        assertTrue(startWriterIdx < flushIdx,
+            "StartWriter ($startWriterIdx) should come before FlushPreBuffer ($flushIdx)")
         assertTrue(startWriterIdx < stopWriterIdx,
             "StartWriter ($startWriterIdx) should come before StopWriter ($stopWriterIdx)")
     }

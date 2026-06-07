@@ -1,16 +1,23 @@
 package com.soundsentinel.core.audio
 
 class TriggerDetector(
-    val triggerThreshold: Float,
-    val releaseThreshold: Float,
+    triggerThreshold: Float,
+    releaseThreshold: Float,
     val smoothingWindow: Int = 10,
+    val holdFrames: Int = 0,
     val noiseFloor: Float = 0.0f,
 ) {
+    var triggerThreshold: Float = triggerThreshold
+        private set
+    var releaseThreshold: Float = releaseThreshold
+        private set
+
     init {
         require(triggerThreshold > releaseThreshold) {
             "triggerThreshold ($triggerThreshold) must be > releaseThreshold ($releaseThreshold)"
         }
         require(smoothingWindow >= 1) { "smoothingWindow must be >= 1" }
+        require(holdFrames >= 0) { "holdFrames must be >= 0" }
         require(noiseFloor >= 0.0f) { "noiseFloor must be >= 0" }
     }
 
@@ -18,6 +25,7 @@ class TriggerDetector(
     private var head = 0
     private var count = 0
     private var sum = 0.0f
+    private var holdRemaining = 0
 
     var isTriggered: Boolean = false
         private set
@@ -38,9 +46,12 @@ class TriggerDetector(
         if (!isTriggered) {
             if (effectiveLevel >= triggerThreshold) {
                 isTriggered = true
+                holdRemaining = holdFrames
             }
         } else {
-            if (effectiveLevel <= releaseThreshold) {
+            if (holdRemaining > 0) {
+                holdRemaining--
+            } else if (effectiveLevel <= releaseThreshold) {
                 isTriggered = false
             }
         }
@@ -55,5 +66,14 @@ class TriggerDetector(
         sum = 0.0f
         isTriggered = false
         smoothedLevel = 0.0f
+        holdRemaining = 0
+    }
+
+    fun updateThresholds(trigger: Float, release: Float) {
+        require(trigger > release) {
+            "triggerThreshold ($trigger) must be > releaseThreshold ($release)"
+        }
+        triggerThreshold = trigger
+        releaseThreshold = release
     }
 }

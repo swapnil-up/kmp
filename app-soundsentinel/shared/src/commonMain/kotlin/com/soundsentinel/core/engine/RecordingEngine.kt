@@ -8,6 +8,8 @@ import com.soundsentinel.core.RecordingEvent.TailExpired
 import com.soundsentinel.core.RecordingEvent.FinalizationComplete
 import com.soundsentinel.core.RecordingEvent.Error
 import com.soundsentinel.core.RecordingState
+import com.soundsentinel.core.Settings
+import com.soundsentinel.core.Transition
 import com.soundsentinel.core.audio.CircularAudioBuffer
 import com.soundsentinel.core.audio.SignalAnalyzer
 import com.soundsentinel.core.audio.TriggerDetector
@@ -20,16 +22,29 @@ class RecordingEngine(
     val detector: TriggerDetector = TriggerDetector(
         triggerThreshold = DEFAULT_TRIGGER_THRESHOLD,
         releaseThreshold = DEFAULT_RELEASE_THRESHOLD,
+        holdFrames = DEFAULT_HOLD_FRAMES,
     ),
     val analysisWindow: Int = DEFAULT_ANALYSIS_WINDOW,
-    private val tailTimeoutMs: Long = DEFAULT_TAIL_TIMEOUT_MS,
 ) {
     @Volatile
     private var state: RecordingState = RecordingState.Off
     private var _sessionId: Uuid? = null
 
+    @Volatile
+    var rawLevel: Float = 0f
+        private set
+
+    var settings: Settings = Settings().validate()
+        private set
+
     val currentState: RecordingState get() = state
     val sessionId: Uuid? get() = _sessionId
+
+    fun updateSettings(newSettings: Settings) {
+        val validated = newSettings.validate()
+        settings = validated
+        detector.updateThresholds(validated.triggerThreshold, validated.releaseThreshold)
+    }
 
     fun start(sessionId: Uuid): List<RecordingEffect> {
         _sessionId = sessionId
@@ -41,30 +56,33 @@ class RecordingEngine(
     fun processFrame(frame: ShortArray, nowMs: Long): List<RecordingEffect> {
         buffer.write(frame)
         val level = SignalAnalyzer.level(frame)
+        rawLevel = level
         val wasTriggered = detector.isTriggered
         detector.process(level)
 
-        val effects = mutableListOf<RecordingEffect>()
-
-        if (!wasTriggered && detector.isTriggered) {
-            effects.addAll(dispatch(SoundDetected(Uuid.random(), Instant.fromEpochMilliseconds(nowMs))))
+        val soundEffects = if (!wasTriggered && detector.isTriggered) {
+            dispatch(SoundDetected(Uuid.random(), Instant.fromEpochMilliseconds(nowMs)))
         } else if (wasTriggered && !detector.isTriggered) {
-            effects.addAll(dispatch(SoundLost(Instant.fromEpochMilliseconds(nowMs))))
+            dispatch(SoundLost(Instant.fromEpochMilliseconds(nowMs)))
+        } else {
+            emptyList()
         }
 
-        if (state is RecordingState.Trailing) {
+        val tailEffects = if (state is RecordingState.Trailing) {
             val silentSince = (state as RecordingState.Trailing).silenceStarted.toEpochMilliseconds()
-            if (nowMs - silentSince >= tailTimeoutMs) {
-                effects.addAll(dispatch(TailExpired))
-            }
-        }
+            if (nowMs - silentSince >= settings.tailTimeoutMs) {
+                dispatch(TailExpired)
+            } else emptyList()
+        } else emptyList()
 
-        if (state is RecordingState.Finalizing) {
-            effects.addAll(dispatch(FinalizationComplete))
-        }
+        val finalizeEffects = if (state is RecordingState.Finalizing) {
+            dispatch(FinalizationComplete)
+        } else emptyList()
 
-        return effects
+        return soundEffects + tailEffects + finalizeEffects
     }
+
+    fun forceStopClip(): List<RecordingEffect> = dispatch(RecordingEvent.ForceStopClip)
 
     fun error(cause: Throwable = RuntimeException("engine error")): List<RecordingEffect> =
         dispatch(Error(cause))
@@ -77,9 +95,13 @@ class RecordingEngine(
     }
 
     private fun dispatch(event: RecordingEvent): List<RecordingEffect> {
-        val transition = RecordingStateMachine.reduce(state, event)
-        state = transition.newState
-        return transition.effects
+        return when (val t = RecordingStateMachine.reduce(state, event)) {
+            is Transition.Valid -> {
+                state = t.newState
+                t.effects
+            }
+            is Transition.None -> emptyList()
+        }
     }
 
     companion object {
@@ -88,7 +110,8 @@ class RecordingEngine(
         const val DEFAULT_ANALYSIS_WINDOW = SAMPLE_RATE / (1000 / ANALYSIS_INTERVAL_MS.toInt()) // 1600 samples
         const val DEFAULT_BUFFER_CAPACITY = SAMPLE_RATE * 7 // 7-second prebuffer
         const val DEFAULT_TAIL_TIMEOUT_MS = 5000L
-        const val DEFAULT_TRIGGER_THRESHOLD = 0.05f
-        const val DEFAULT_RELEASE_THRESHOLD = 0.02f
+        const val DEFAULT_TRIGGER_THRESHOLD = 0.01f
+        const val DEFAULT_RELEASE_THRESHOLD = 0.004f
+        const val DEFAULT_HOLD_FRAMES = 20
     }
 }

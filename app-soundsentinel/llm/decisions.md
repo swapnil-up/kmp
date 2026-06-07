@@ -221,9 +221,9 @@ shared/
 ## D8: Database Schema
 
 **Date:** 2026-06-06
-**Status:** Locked
+**Status:** Locked — updated 2026-06-07
 
-**Decision:** SQLDelight for Sessions + AudioClips + RecoveryLog. DataStore for Settings.
+**Decision:** All persistence uses SQLDelight — Sessions, AudioClips, RecoveryLog, and Settings.
 
 ### Session
 ```sql
@@ -267,6 +267,21 @@ CREATE TABLE RecoveryLog (
 );
 ```
 
+### Settings (singleton table)
+```sql
+CREATE TABLE AppSettings (
+    id INTEGER NOT NULL PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    trigger_threshold REAL NOT NULL DEFAULT 0.05,
+    release_threshold REAL NOT NULL DEFAULT 0.02,
+    tail_timeout_ms INTEGER NOT NULL DEFAULT 5000,
+    pre_buffer_capacity INTEGER NOT NULL DEFAULT 220500,
+    storage_limit_mb INTEGER NOT NULL DEFAULT 2048,
+    retention_days INTEGER NOT NULL DEFAULT 14
+);
+```
+
+The singleton guard `CHECK (id = 1)` ensures exactly one row. Initially created via `INSERT OR IGNORE` in `DatabaseDriverFactory`. Migrations (e.g. adding `retention_days`) are handled via raw `ALTER TABLE` in the driver factory since SQLDelight's schema versioning isn't used.
+
 ### ClipStatus (enum, NOT defaulted)
 ```kotlin
 enum class ClipStatus {
@@ -281,11 +296,11 @@ enum class SessionStatus {
 }
 ```
 
-**Pattern:** No default values for status — always explicitly set by engine. Settings (DataStore) are strongly typed via PreferencesKeys.
+**Pattern:** No default values for status — always explicitly set by engine. Settings values have SQL defaults and a Kotlin `Settings()` default constructor.
 
-**Critical rule:** Settings must never be required for recovery correctness. If DataStore is corrupted, recordings must still be recoverable.
+**Critical rule:** Settings must never be required for recovery correctness.
 
-**Rationale:** Recovery queries need status indexes. Explicit enums prevent hidden corruption states. Recovery log enables debugging silent failures.
+**Rationale:** SQLDelight for settings is simpler than DataStore since SQLDelight is already a dependency — no new database driver, no migration tooling, no platform-specific setup.
 
 ---
 
@@ -340,11 +355,10 @@ enum class SessionStatus {
 ### Installed
 
 | Dependency | Purpose | Phase |
-|---|---|---|
+|---|---|---|---|
 | Compose Multiplatform + Material3 | Shared UI | 4 |
 | Koin (core, compose-viewmodel, android) | Dependency injection | 3 |
-| SQLDelight (runtime, coroutines, drivers) | Database | 3 |
-| DataStore (preferences) | Settings | 3 |
+| SQLDelight (runtime, coroutines, drivers) | Database + Settings | 3 |
 | kotlinx-datetime | Date/time types | 1 |
 | kotlinx-coroutines (core, android, test) | Async + async testing | 1 |
 | Kermit | Structured logging | 1 |

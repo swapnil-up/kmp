@@ -42,6 +42,10 @@ class AudioClipRepositoryImpl(database: SoundSentinelDatabase) : AudioClipReposi
         queries.selectBySession(sessionId.toString()).executeAsList().map { it.toDomain() }
     }
 
+    override suspend fun getAll(): List<AudioClip> = withContext(Dispatchers.IO) {
+        queries.selectAll().executeAsList().map { it.toDomain() }
+    }
+
     override suspend fun getByStatus(status: ClipStatus): List<AudioClip> = withContext(Dispatchers.IO) {
         queries.selectByStatus(status.name).executeAsList().map { it.toDomain() }
     }

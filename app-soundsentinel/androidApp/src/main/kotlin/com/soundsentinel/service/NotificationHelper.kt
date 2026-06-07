@@ -14,6 +14,10 @@ object NotificationHelper {
     const val CHANNEL_ID = "sound_sentinel"
     const val NOTIFICATION_ID = 1
 
+    const val ACTION_STOP_CLIP = "com.soundsentinel.action.STOP_CLIP"
+    const val ACTION_STOP = "com.soundsentinel.action.STOP"
+    const val EXTRA_RECORDING_ELAPSED = "recording_elapsed_ms"
+
     fun createChannel(context: Context) {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -31,6 +35,7 @@ object NotificationHelper {
         context: Context,
         title: String,
         content: String,
+        isRecording: Boolean,
     ): Notification {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
@@ -40,13 +45,49 @@ object NotificationHelper {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(content)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setSilent(true)
-            .build()
+
+        if (isRecording) {
+            val stopClipIntent = Intent(context, SoundSentinelService::class.java).apply {
+                action = ACTION_STOP_CLIP
+            }
+            val stopClipPending = PendingIntent.getService(
+                context, 0, stopClipIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                android.R.drawable.ic_media_pause,
+                "Stop Recording",
+                stopClipPending,
+            )
+
+            val stopAllIntent = Intent(context, SoundSentinelService::class.java).apply {
+                action = ACTION_STOP
+            }
+            val stopAllPending = PendingIntent.getService(
+                context, 1, stopAllIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            builder.addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                "Stop All",
+                stopAllPending,
+            )
+        }
+
+        return builder.build()
+    }
+
+    fun formatElapsed(ms: Long): String {
+        val totalSec = ms / 1000
+        val min = totalSec / 60
+        val sec = totalSec % 60
+        return "%02d:%02d".format(min, sec)
     }
 }

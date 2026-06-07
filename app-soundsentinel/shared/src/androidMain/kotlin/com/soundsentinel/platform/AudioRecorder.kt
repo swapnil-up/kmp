@@ -37,7 +37,8 @@ class AudioRecorder(
         val record = audioRecord ?: return null
         val samplesRead = record.read(buf, 0, buf.size)
         if (samplesRead <= 0) return null
-        return buf.copyOf(samplesRead)
+        if (samplesRead < buf.size) buf.fill(0, samplesRead, buf.size)
+        return buf
     }
 
     fun stop() {

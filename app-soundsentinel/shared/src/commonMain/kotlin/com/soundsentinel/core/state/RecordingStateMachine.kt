@@ -19,6 +19,7 @@ object RecordingStateMachine {
             is RecordingEvent.TailExpired -> onTailExpired(current)
             is RecordingEvent.FinalizationComplete -> onFinalizationComplete(current)
             is RecordingEvent.RecoveryComplete -> onRecoveryComplete(current, event)
+            is RecordingEvent.ForceStopClip -> onForceStopClip(current)
             is RecordingEvent.Error -> onError(current)
         }
     }
@@ -27,10 +28,8 @@ object RecordingStateMachine {
         current: RecordingState,
         event: RecordingEvent.StartMonitoring
     ): Transition {
-        if (current !is RecordingState.Off) {
-            return Transition(current, emptyList())
-        }
-        return Transition(
+        if (current !is RecordingState.Off) return Transition.None
+        return Transition.Valid(
             newState = RecordingState.Monitoring(sessionId = event.sessionId),
             effects = listOf(RecordingEffect.StartSession)
         )
@@ -38,14 +37,14 @@ object RecordingStateMachine {
 
     private fun onStopMonitoring(current: RecordingState): Transition {
         return when (current) {
-            is RecordingState.Off -> Transition(current, emptyList())
+            is RecordingState.Off -> Transition.None
 
-            is RecordingState.Monitoring -> Transition(
+            is RecordingState.Monitoring -> Transition.Valid(
                 newState = RecordingState.Off,
                 effects = listOf(RecordingEffect.EndSession)
             )
 
-            is RecordingState.Recording -> Transition(
+            is RecordingState.Recording -> Transition.Valid(
                 newState = RecordingState.Off,
                 effects = listOf(
                     RecordingEffect.CloseClip,
@@ -54,7 +53,7 @@ object RecordingStateMachine {
                 )
             )
 
-            is RecordingState.Trailing -> Transition(
+            is RecordingState.Trailing -> Transition.Valid(
                 newState = RecordingState.Off,
                 effects = listOf(
                     RecordingEffect.CloseClip,
@@ -63,7 +62,7 @@ object RecordingStateMachine {
                 )
             )
 
-            is RecordingState.Finalizing -> Transition(
+            is RecordingState.Finalizing -> Transition.Valid(
                 newState = RecordingState.Off,
                 effects = listOf(RecordingEffect.EndSession)
             )
@@ -75,7 +74,7 @@ object RecordingStateMachine {
         event: RecordingEvent.SoundDetected
     ): Transition {
         return when (current) {
-            is RecordingState.Monitoring -> Transition(
+            is RecordingState.Monitoring -> Transition.Valid(
                 newState = RecordingState.Recording(
                     sessionId = current.sessionId,
                     clipId = event.clipId,
@@ -83,25 +82,21 @@ object RecordingStateMachine {
                 ),
                 effects = listOf(
                     RecordingEffect.OpenClip,
-                    RecordingEffect.FlushPreBuffer,
-                    RecordingEffect.StartWriter
+                    RecordingEffect.StartWriter,
+                    RecordingEffect.FlushPreBuffer
                 )
             )
 
-            is RecordingState.Trailing -> Transition(
+            is RecordingState.Trailing -> Transition.Valid(
                 newState = RecordingState.Recording(
                     sessionId = current.sessionId,
-                    clipId = event.clipId,
+                    clipId = current.clipId,
                     startedAt = event.timestamp
                 ),
-                effects = listOf(
-                    RecordingEffect.OpenClip,
-                    RecordingEffect.FlushPreBuffer,
-                    RecordingEffect.StartWriter
-                )
+                effects = emptyList()
             )
 
-            else -> Transition(current, emptyList())
+            else -> Transition.None
         }
     }
 
@@ -109,10 +104,8 @@ object RecordingStateMachine {
         current: RecordingState,
         event: RecordingEvent.SoundLost,
     ): Transition {
-        if (current !is RecordingState.Recording) {
-            return Transition(current, emptyList())
-        }
-        return Transition(
+        if (current !is RecordingState.Recording) return Transition.None
+        return Transition.Valid(
             newState = RecordingState.Trailing(
                 sessionId = current.sessionId,
                 clipId = current.clipId,
@@ -123,10 +116,8 @@ object RecordingStateMachine {
     }
 
     private fun onTailExpired(current: RecordingState): Transition {
-        if (current !is RecordingState.Trailing) {
-            return Transition(current, emptyList())
-        }
-        return Transition(
+        if (current !is RecordingState.Trailing) return Transition.None
+        return Transition.Valid(
             newState = RecordingState.Finalizing(sessionId = current.sessionId, clipId = current.clipId),
             effects = listOf(
                 RecordingEffect.CloseClip,
@@ -136,10 +127,8 @@ object RecordingStateMachine {
     }
 
     private fun onFinalizationComplete(current: RecordingState): Transition {
-        if (current !is RecordingState.Finalizing) {
-            return Transition(current, emptyList())
-        }
-        return Transition(
+        if (current !is RecordingState.Finalizing) return Transition.None
+        return Transition.Valid(
             newState = RecordingState.Monitoring(sessionId = current.sessionId),
             effects = listOf(RecordingEffect.NotifyUi)
         )
@@ -149,17 +138,37 @@ object RecordingStateMachine {
         current: RecordingState,
         event: RecordingEvent.RecoveryComplete
     ): Transition {
-        if (current !is RecordingState.Off) {
-            return Transition(current, emptyList())
-        }
-        return Transition(
+        if (current !is RecordingState.Off) return Transition.None
+        return Transition.Valid(
             newState = RecordingState.Monitoring(sessionId = event.sessionId),
             effects = listOf(RecordingEffect.RecoverPending)
         )
     }
 
+    private fun onForceStopClip(current: RecordingState): Transition {
+        return when (current) {
+            is RecordingState.Recording -> Transition.Valid(
+                newState = RecordingState.Monitoring(sessionId = current.sessionId),
+                effects = listOf(
+                    RecordingEffect.CloseClip,
+                    RecordingEffect.StopWriter,
+                    RecordingEffect.NotifyUi
+                )
+            )
+            is RecordingState.Trailing -> Transition.Valid(
+                newState = RecordingState.Monitoring(sessionId = current.sessionId),
+                effects = listOf(
+                    RecordingEffect.CloseClip,
+                    RecordingEffect.StopWriter,
+                    RecordingEffect.NotifyUi
+                )
+            )
+            else -> Transition.None
+        }
+    }
+
     private fun onError(current: RecordingState): Transition {
-        return Transition(
+        return Transition.Valid(
             newState = RecordingState.Off,
             effects = cleanupEffects(current)
         )
