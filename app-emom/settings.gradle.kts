@@ -1,4 +1,4 @@
-rootProject.name = "kmp"
+rootProject.name = "incremental-emom"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {

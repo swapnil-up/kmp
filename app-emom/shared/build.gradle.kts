@@ -30,7 +30,7 @@ kotlin {
     }
     
     androidLibrary {
-       namespace = "org.example.kmp.shared"
+       namespace = "org.incrementalemom.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
     
@@ -82,7 +82,7 @@ kotlin {
 sqldelight {
     databases {
         create("ProudUtilityDatabase") {
-            packageName.set("org.example.kmp.db")
+            packageName.set("org.incrementalemom.db")
         }
     }
 }

@@ -25,11 +25,11 @@ dependencies {
 }
 
 android {
-    namespace = "org.example.kmp"
+    namespace = "org.incrementalemom"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "org.example.kmp"
+        applicationId = "org.incrementalemom"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1

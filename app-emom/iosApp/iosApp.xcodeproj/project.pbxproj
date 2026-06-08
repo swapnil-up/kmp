@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		AD4F054228E56A41BE6A67A7 /* kmp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = kmp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AD4F054228E56A41BE6A67A7 /* Incremental EMOM.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Incremental EMOM.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		50B799F32DC8156CE5488618 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AD4F054228E56A41BE6A67A7 /* kmp.app */,
+				AD4F054228E56A41BE6A67A7 /* Incremental EMOM.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = AD4F054228E56A41BE6A67A7 /* kmp.app */;
+			productReference = AD4F054228E56A41BE6A67A7 /* Incremental EMOM.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */

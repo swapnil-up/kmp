@@ -1,6 +1,6 @@
 # EMOM Timer
 
-A KMP Compose Multiplatform timer app for EMOM (Every Minute On the Minute) workouts. Audio countdown, haptic feedback, live round extension.
+An Incremental EMOM Compose Multiplatform timer app for busy people who want quick, effective workouts. Audio countdown, haptic feedback, live round extension.
 
 ## Language
 
