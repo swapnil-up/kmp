@@ -13,15 +13,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -62,11 +64,7 @@ fun SettingsScreen(
                 onClick = onBack,
                 modifier = Modifier.semantics { contentDescription = Strings.SETTINGS_BACK_DESC }
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null,
-                    tint = onSurface
-                )
+                ArrowBackIcon(tint = onSurface)
             }
             Spacer(Modifier.width(Dims.sm))
             Text(
@@ -187,6 +185,12 @@ fun SettingsScreen(
                 enabled = viewModel.hapticEnabled,
                 onToggle = { viewModel.toggleHaptic() }
             )
+            Spacer(Modifier.height(Dims.sm))
+            SettingsToggle(
+                label = Strings.KEEP_SCREEN_ON,
+                enabled = viewModel.keepScreenOn,
+                onToggle = { viewModel.toggleKeepScreenOn() }
+            )
 
             Spacer(Modifier.height(Dims.lg))
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
@@ -225,7 +229,7 @@ fun SettingsScreen(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = Strings.sessionLabel(session.duration_minutes, session.rounds_completed),
+                                text = Strings.sessionLabel(session.duration_minutes.toInt(), session.rounds_completed.toInt()),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = onSurface.copy(alpha = 0.5f)
                             )

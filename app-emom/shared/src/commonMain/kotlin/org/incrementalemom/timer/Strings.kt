@@ -5,6 +5,15 @@ object Strings {
     const val START = "START"
     const val DONE = "DONE"
 
+    const val NAV_TIMER = "Timer"
+    const val NAV_STATS = "Stats"
+
+    const val STATS_TITLE = "Stats"
+    const val STATS_PLANNED = "Planned"
+    const val STATS_ACTUAL = "Actual"
+    const val STATS_MINUTES = "min"
+    const val STATS_NO_DATA = "No sessions yet — finish a workout to see it here"
+
     const val SETTINGS_ICON_DESC = "Open settings"
     const val HELP_ICON_DESC = "Open help"
     const val DURATION_FIELD_DESC = "Workout duration in minutes"
@@ -27,6 +36,7 @@ object Strings {
     const val ALERTS_SECTION = "Alerts"
     const val SOUND = "Sound"
     const val HAPTIC = "Haptic"
+    const val KEEP_SCREEN_ON = "Keep screen on"
     const val APPEARANCE_SECTION = "Appearance"
     const val THEME = "Theme"
     const val HISTORY_SECTION = "History"

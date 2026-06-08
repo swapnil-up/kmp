@@ -82,6 +82,16 @@ actual fun stopAllSounds() {
 
 actual fun getPlatform(): Platform = AndroidPlatform()
 
+actual fun navigationBarBottomDp(): Float {
+    val resources = android.content.res.Resources.getSystem()
+    val resourceId = resources.getIdentifier("navigation_bar_height", "dimen", "android")
+    if (resourceId > 0) {
+        val px = resources.getDimensionPixelSize(resourceId)
+        return px / resources.displayMetrics.density
+    }
+    return 0f
+}
+
 object TimerServiceDelegate {
     var start: () -> Unit = {}
     var stop: () -> Unit = {}

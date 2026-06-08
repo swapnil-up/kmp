@@ -8,31 +8,42 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.incrementalemom.navigationBarBottomDp
 
 @Composable
 fun TimerScreen(viewModel: FlowTimerViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var page by remember { mutableStateOf(TimerPage.Idle) }
     var showExitDialog by remember { mutableStateOf(false) }
+    var selectedTab by remember { mutableStateOf(AppTab.Timer) }
 
     LaunchedEffect(state) {
         if (page != TimerPage.Settings && page != TimerPage.Help) {
@@ -45,8 +56,11 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
         }
     }
 
-    DisposableEffect(page, state) {
+    DisposableEffect(page, state, selectedTab) {
         FlowTimerViewModel.backPressHandler.callback = when {
+            selectedTab == AppTab.Stats -> {
+                { selectedTab = AppTab.Timer }
+            }
             page == TimerPage.Settings || page == TimerPage.Help -> {
                 { page = TimerPage.Idle }
             }
@@ -78,7 +92,99 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
         )
     }
 
-    Box(modifier = Modifier.fillMaxSize().safeContentPadding()) {
+    Scaffold(
+        bottomBar = {
+            val onSurface = MaterialTheme.colorScheme.onSurface
+            Surface(
+                tonalElevation = 0.dp,
+                color = MaterialTheme.colorScheme.background,
+                shadowElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth().padding(bottom = navigationBarBottomDp().dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(64.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TabItem(
+                        selected = selectedTab == AppTab.Timer,
+                        onClick = { selectedTab = AppTab.Timer },
+                        icon = { PlayArrowIcon(tint = it) },
+                        label = Strings.NAV_TIMER,
+                        onSurface = onSurface
+                    )
+                    TabItem(
+                        selected = selectedTab == AppTab.Stats,
+                        onClick = { selectedTab = AppTab.Stats },
+                        icon = { ListIcon(tint = it) },
+                        label = Strings.NAV_STATS,
+                        onSurface = onSurface
+                    )
+                }
+            }
+        }
+    ) { innerPadding ->
+        when (selectedTab) {
+            AppTab.Timer -> TimerContent(
+                viewModel = viewModel,
+                state = state,
+                page = page,
+                onPageChange = { page = it },
+                onShowExitDialog = { showExitDialog = it },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            )
+            AppTab.Stats -> StatsScreen(
+                viewModel = viewModel,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .safeContentPadding()
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.TabItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    icon: @Composable (Color) -> Unit,
+    label: String,
+    onSurface: Color
+) {
+    val tint = if (selected) onSurface else onSurface.copy(alpha = 0.3f)
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            icon(tint)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = tint
+            )
+        }
+    }
+}
+
+@Composable
+private fun TimerContent(
+    viewModel: FlowTimerViewModel,
+    state: TimerState,
+    page: TimerPage,
+    onPageChange: (TimerPage) -> Unit,
+    onShowExitDialog: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(modifier = modifier.safeContentPadding()) {
         val showBack = page in setOf(
             TimerPage.CountIn, TimerPage.Running, TimerPage.Finished
         )
@@ -88,7 +194,7 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                     if (state is TimerState.Finished) {
                         viewModel.reset()
                     } else {
-                        showExitDialog = true
+                        onShowExitDialog(true)
                     }
                 },
                 modifier = Modifier
@@ -96,9 +202,7 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                     .padding(12.dp)
                     .semantics { contentDescription = Strings.BACK_DESC }
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = null,
+                ArrowBackIcon(
                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                 )
             }
@@ -124,8 +228,8 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
             when (currentPage) {
                 TimerPage.Idle -> IdleScreen(
                     viewModel = viewModel,
-                    onSettings = { page = TimerPage.Settings },
-                    onHelp = { page = TimerPage.Help }
+                    onSettings = { onPageChange(TimerPage.Settings) },
+                    onHelp = { onPageChange(TimerPage.Help) }
                 )
                 TimerPage.CountIn -> StartingScreen(
                     count = (state as? TimerState.Starting)?.count ?: 0
@@ -139,10 +243,10 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                 )
                 TimerPage.Settings -> SettingsScreen(
                     viewModel = viewModel,
-                    onBack = { page = TimerPage.Idle }
+                    onBack = { onPageChange(TimerPage.Idle) }
                 )
                 TimerPage.Help -> HelpScreen(
-                    onBack = { page = TimerPage.Idle }
+                    onBack = { onPageChange(TimerPage.Idle) }
                 )
             }
         }

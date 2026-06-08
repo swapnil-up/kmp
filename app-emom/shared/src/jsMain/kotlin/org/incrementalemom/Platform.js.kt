@@ -16,3 +16,5 @@ actual fun getPlatform(): Platform = JsPlatform()
 actual fun startTimerService() {}
 
 actual fun stopTimerService() {}
+
+actual fun navigationBarBottomDp(): Float = 0f

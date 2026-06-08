@@ -32,6 +32,9 @@ class FlowTimerViewModel : ViewModel() {
     var hapticEnabled: Boolean by mutableStateOf(true)
         private set
 
+    var keepScreenOn: Boolean by mutableStateOf(true)
+        private set
+
     var themeMode: ThemeMode by mutableStateOf(ThemeMode.System)
         private set
 
@@ -49,6 +52,7 @@ class FlowTimerViewModel : ViewModel() {
         activeWarnings = preferences.warnings
         soundEnabled = preferences.soundEnabled
         hapticEnabled = preferences.hapticEnabled
+        keepScreenOn = preferences.keepScreenOn
         themeMode = preferences.themeMode
 
         viewModelScope.launch {
@@ -120,6 +124,11 @@ class FlowTimerViewModel : ViewModel() {
         hapticEnabled = !hapticEnabled
         engine.setHapticEnabled(hapticEnabled)
         preferences.hapticEnabled = hapticEnabled
+    }
+
+    fun toggleKeepScreenOn() {
+        keepScreenOn = !keepScreenOn
+        preferences.keepScreenOn = keepScreenOn
     }
 
     fun start() = engine.start()

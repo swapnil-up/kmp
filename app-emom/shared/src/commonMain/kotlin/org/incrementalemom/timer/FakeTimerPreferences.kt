@@ -6,5 +6,6 @@ class FakeTimerPreferences : TimerPreferences {
     override var warnings: Set<Int> = setOf(5)
     override var soundEnabled: Boolean = true
     override var hapticEnabled: Boolean = true
+    override var keepScreenOn: Boolean = true
     override var themeMode: ThemeMode = ThemeMode.System
 }

@@ -11,12 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Help
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -50,11 +46,7 @@ fun IdleScreen(
                 .padding(Dims.sm)
                 .semantics { contentDescription = Strings.SETTINGS_ICON_DESC }
         ) {
-            Icon(
-                imageVector = Icons.Filled.Settings,
-                contentDescription = null,
-                tint = onSurface.copy(alpha = 0.25f)
-            )
+            SettingsIcon(tint = onSurface.copy(alpha = 0.25f))
         }
 
         IconButton(
@@ -64,11 +56,7 @@ fun IdleScreen(
                 .padding(Dims.sm)
                 .semantics { contentDescription = Strings.HELP_ICON_DESC }
         ) {
-            Icon(
-                imageVector = Icons.Filled.Help,
-                contentDescription = null,
-                tint = onSurface.copy(alpha = 0.25f)
-            )
+            HelpIcon(tint = onSurface.copy(alpha = 0.25f))
         }
 
         Column(

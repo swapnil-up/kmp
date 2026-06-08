@@ -53,3 +53,5 @@ actual fun getPlatform(): Platform = IOSPlatform()
 actual fun startTimerService() {}
 
 actual fun stopTimerService() {}
+
+actual fun navigationBarBottomDp(): Float = 0f

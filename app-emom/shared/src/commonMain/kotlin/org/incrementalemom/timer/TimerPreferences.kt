@@ -8,6 +8,7 @@ interface TimerPreferences {
     var warnings: Set<Int>
     var soundEnabled: Boolean
     var hapticEnabled: Boolean
+    var keepScreenOn: Boolean
     var themeMode: ThemeMode
 }
 
@@ -37,6 +38,10 @@ class SettingsTimerPreferences(
         get() = settings.getBoolean(KEY_HAPTIC, true)
         set(value) { settings.putBoolean(KEY_HAPTIC, value) }
 
+    override var keepScreenOn: Boolean
+        get() = settings.getBoolean(KEY_KEEP_SCREEN_ON, true)
+        set(value) { settings.putBoolean(KEY_KEEP_SCREEN_ON, value) }
+
     override var themeMode: ThemeMode
         get() = ThemeMode.valueOf(settings.getString(KEY_THEME, ThemeMode.System.name))
         set(value) { settings.putString(KEY_THEME, value.name) }
@@ -47,6 +52,7 @@ class SettingsTimerPreferences(
         const val KEY_WARNINGS = "warnings"
         const val KEY_SOUND = "sound_enabled"
         const val KEY_HAPTIC = "haptic_enabled"
+        const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         const val KEY_THEME = "theme_mode"
     }
 }

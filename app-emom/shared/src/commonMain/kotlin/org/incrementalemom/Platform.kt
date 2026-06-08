@@ -21,3 +21,5 @@ expect fun stopAllSounds()
 expect fun startTimerService()
 
 expect fun stopTimerService()
+
+expect fun navigationBarBottomDp(): Float

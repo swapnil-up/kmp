@@ -80,9 +80,10 @@ private fun KeepScreenOnEffect() {
     val activity = LocalContext.current as? ComponentActivity
 
     val isActive = state is TimerState.Starting || state is TimerState.Running
+    val keepAwake = isActive && viewModel.keepScreenOn
 
-    DisposableEffect(isActive) {
-        if (isActive) {
+    DisposableEffect(keepAwake) {
+        if (keepAwake) {
             activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
             activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
