@@ -27,14 +27,14 @@ import androidx.navigation.compose.rememberNavController
 import com.localscribe.navigation.AppNavHost
 import com.localscribe.navigation.BottomNavItem
 import com.localscribe.navigation.Screen
+import com.localscribe.theme.AppPreferences
 import com.localscribe.theme.LocalScribeTheme
-import com.localscribe.theme.ThemeRepository
 import org.koin.compose.koinInject
 
 @Composable
 fun App(pendingFilePath: MutableState<String?> = mutableStateOf(null)) {
-    val themeRepo = koinInject<ThemeRepository>()
-    var themeMode by remember { mutableStateOf(themeRepo.getMode()) }
+    val appPrefs = koinInject<AppPreferences>()
+    var themeMode by remember { mutableStateOf(appPrefs.themeMode) }
 
     LocalScribeTheme(themeMode = themeMode) {
         val navController = rememberNavController()
@@ -115,10 +115,10 @@ fun App(pendingFilePath: MutableState<String?> = mutableStateOf(null)) {
         ) { innerPadding ->
             AppNavHost(
                 navController = navController,
-                onThemeChanged = { mode ->
-                    themeRepo.setMode(mode)
-                    themeMode = mode
-                },
+                    onThemeChanged = { mode ->
+                        appPrefs.themeMode = mode
+                        themeMode = mode
+                    },
                 modifier = Modifier.padding(innerPadding),
             )
         }

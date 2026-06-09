@@ -1,11 +1,12 @@
 package com.localscribe
 
 import android.app.Application
+import com.kmp.preferences.createPreferences
+import com.kmp.preferences.Preferences
 import com.kmp.di.initKoin
 import com.localscribe.di.appModule
 import com.localscribe.recording.androidModule
-import com.localscribe.theme.AndroidThemeRepository
-import com.localscribe.theme.ThemeRepository
+import com.localscribe.theme.AppPreferences
 import com.localscribe.transcription.transcriptionModule
 import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
@@ -19,5 +20,6 @@ class LocalScribeApp : Application() {
 
 private val platformModule = module {
     single<PlatformActions> { AndroidPlatformActions(androidContext()) }
-    single<ThemeRepository> { AndroidThemeRepository(androidContext()) }
+    single<Preferences> { createPreferences("localscribe") }
+    single { AppPreferences(get()) }
 }

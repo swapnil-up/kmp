@@ -28,7 +28,7 @@ import com.soundsentinel.ui.SoundSentinelUiState
 import com.soundsentinel.core.engine.RecordingEngine
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.data.repository.SessionRepository
-import com.soundsentinel.data.repository.SettingsRepository
+import com.soundsentinel.data.repository.AppSettingsRepository
 import com.soundsentinel.platform.Exporter
 import com.soundsentinel.platform.WavPlayer
 import com.soundsentinel.service.SoundSentinelService
@@ -45,7 +45,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
     private val engine: RecordingEngine by inject()
     private val sessionRepository: SessionRepository by inject()
     private val audioClipRepository: AudioClipRepository by inject()
-    private val settingsRepository: SettingsRepository by inject()
+    private val settingsRepo: AppSettingsRepository by inject()
     private val wavPlayer: WavPlayer by inject()
     private val exporter: Exporter by inject()
 
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
             var uiState by remember { mutableStateOf(SoundSentinelUiState()) }
 
             LaunchedEffect(Unit) {
-                val saved = settingsRepository.load()
+                val saved = settingsRepo.load()
                 engine.updateSettings(saved)
             }
 
@@ -151,7 +151,7 @@ class MainActivity : ComponentActivity(), KoinComponent {
                     engine.updateSettings(newSettings)
                     uiState = uiState.copy(settings = engine.settings)
                     this@MainActivity.lifecycleScope.launch {
-                        settingsRepository.save(newSettings)
+                        settingsRepo.save(newSettings)
                     }
                 },
                 onPlayClip = { clip ->

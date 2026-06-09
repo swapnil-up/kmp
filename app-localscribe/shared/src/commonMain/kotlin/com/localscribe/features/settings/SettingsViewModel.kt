@@ -2,8 +2,8 @@ package com.localscribe.features.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.localscribe.theme.AppPreferences
 import com.localscribe.theme.ThemeMode
-import com.localscribe.theme.ThemeRepository
 import com.localscribe.transcription.ModelManager
 import com.localscribe.transcription.WhisperModel
 import kotlinx.coroutines.Job
@@ -21,7 +21,7 @@ data class SettingsUiState(
 
 class SettingsViewModel(
     private val modelManager: ModelManager,
-    private val themeRepo: ThemeRepository,
+    private val prefs: AppPreferences,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -69,10 +69,10 @@ class SettingsViewModel(
         _state.update { it.copy(error = null) }
     }
 
-    fun getThemeMode(): ThemeMode = themeRepo.getMode()
+    fun getThemeMode(): ThemeMode = prefs.themeMode
 
     fun setThemeMode(mode: ThemeMode) {
-        themeRepo.setMode(mode)
+        prefs.themeMode = mode
     }
 
     override fun onCleared() {

@@ -37,6 +37,7 @@ kotlin {
             api(projects.core.platform)
             api(projects.core.database)
             api(projects.core.ui)
+            api(projects.core.dataPreferences)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
@@ -45,9 +46,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.multiplatform.settings)
-            implementation(libs.multiplatform.settings.no.arg)
-            implementation(libs.sqldelight.runtime)
+implementation(libs.sqldelight.runtime)
             implementation(libs.sqldelight.coroutines)
         }
 

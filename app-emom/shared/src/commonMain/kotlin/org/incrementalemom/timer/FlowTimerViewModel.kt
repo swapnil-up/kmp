@@ -7,6 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
+import com.kmp.preferences.createPreferences
+import com.kmp.preferences.Preferences
 import com.kmp.database.createSqlDriver
 import org.incrementalemom.db.ProudUtilityDatabase
 import org.incrementalemom.startTimerService
@@ -15,28 +17,29 @@ import org.incrementalemom.stopTimerService
 class FlowTimerViewModel : ViewModel() {
 
     companion object {
+        var prefs: Preferences = createPreferences("emom")
         var alertPlayer: AlertPlayer = DefaultAlertPlayer
-        var preferences: TimerPreferences = SettingsTimerPreferences()
         var backPressHandler: BackPressHandler = DefaultBackPressHandler
         var sessionRepository: SessionRepository = SessionRepository(createSqlDriver(ProudUtilityDatabase.Schema, "proudutility.db"))
     }
 
+    private val appPrefs = AppTimerPreferences(prefs)
     private val engine = TimerEngine(alertPlayer, viewModelScope)
     val state: StateFlow<TimerState> = engine.state
     val durationMinutes: Int get() = engine.durationMinutes
     val countInSeconds: Int get() = engine.countInSeconds
-    var activeWarnings: Set<Int> by mutableStateOf(setOf(5))
+    var activeWarnings: Set<Int> by mutableStateOf(appPrefs.warnings)
         private set
 
-    var soundEnabled: Boolean by mutableStateOf(true)
+    var soundEnabled: Boolean by mutableStateOf(appPrefs.soundEnabled)
         private set
-    var hapticEnabled: Boolean by mutableStateOf(true)
-        private set
-
-    var keepScreenOn: Boolean by mutableStateOf(true)
+    var hapticEnabled: Boolean by mutableStateOf(appPrefs.hapticEnabled)
         private set
 
-    var themeMode: ThemeMode by mutableStateOf(ThemeMode.System)
+    var keepScreenOn: Boolean by mutableStateOf(appPrefs.keepScreenOn)
+        private set
+
+    var themeMode: ThemeMode by mutableStateOf(appPrefs.themeMode)
         private set
 
     var sessions: List<org.incrementalemom.db.EmomSession> by mutableStateOf(emptyList())
@@ -45,16 +48,16 @@ class FlowTimerViewModel : ViewModel() {
     private var lastRunningRoundCount: Int = 0
 
     init {
-        engine.setDuration(preferences.durationMinutes)
-        engine.setCountIn(preferences.countInSeconds)
-        engine.setWarnings(preferences.warnings)
-        engine.setSoundEnabled(preferences.soundEnabled)
-        engine.setHapticEnabled(preferences.hapticEnabled)
-        activeWarnings = preferences.warnings
-        soundEnabled = preferences.soundEnabled
-        hapticEnabled = preferences.hapticEnabled
-        keepScreenOn = preferences.keepScreenOn
-        themeMode = preferences.themeMode
+        engine.setDuration(appPrefs.durationMinutes)
+        engine.setCountIn(appPrefs.countInSeconds)
+        engine.setWarnings(appPrefs.warnings)
+        engine.setSoundEnabled(appPrefs.soundEnabled)
+        engine.setHapticEnabled(appPrefs.hapticEnabled)
+        activeWarnings = appPrefs.warnings
+        soundEnabled = appPrefs.soundEnabled
+        hapticEnabled = appPrefs.hapticEnabled
+        keepScreenOn = appPrefs.keepScreenOn
+        themeMode = appPrefs.themeMode
 
         viewModelScope.launch {
             engine.state.collect { s ->
@@ -92,17 +95,17 @@ class FlowTimerViewModel : ViewModel() {
 
     fun setTheme(mode: ThemeMode) {
         themeMode = mode
-        preferences.themeMode = mode
+        appPrefs.themeMode = mode
     }
 
     fun setDuration(minutes: Int) {
         engine.setDuration(minutes)
-        preferences.durationMinutes = engine.durationMinutes
+        appPrefs.durationMinutes = engine.durationMinutes
     }
 
     fun setCountIn(seconds: Int) {
         engine.setCountIn(seconds)
-        preferences.countInSeconds = engine.countInSeconds
+        appPrefs.countInSeconds = engine.countInSeconds
     }
 
     fun toggleWarning(seconds: Int) {
@@ -112,24 +115,24 @@ class FlowTimerViewModel : ViewModel() {
             activeWarnings + seconds
         }
         engine.setWarnings(activeWarnings)
-        preferences.warnings = activeWarnings
+        appPrefs.warnings = activeWarnings
     }
 
     fun toggleSound() {
         soundEnabled = !soundEnabled
         engine.setSoundEnabled(soundEnabled)
-        preferences.soundEnabled = soundEnabled
+        appPrefs.soundEnabled = soundEnabled
     }
 
     fun toggleHaptic() {
         hapticEnabled = !hapticEnabled
         engine.setHapticEnabled(hapticEnabled)
-        preferences.hapticEnabled = hapticEnabled
+        appPrefs.hapticEnabled = hapticEnabled
     }
 
     fun toggleKeepScreenOn() {
         keepScreenOn = !keepScreenOn
-        preferences.keepScreenOn = keepScreenOn
+        appPrefs.keepScreenOn = keepScreenOn
     }
 
     fun start() = engine.start()

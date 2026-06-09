@@ -13,11 +13,6 @@ enum class ThemeMode {
     Dark,
 }
 
-interface ThemeRepository {
-    fun getMode(): ThemeMode
-    fun setMode(mode: ThemeMode)
-}
-
 private val LightColors = lightColorScheme(
     primary = Color(0xFF006B5E),
     onPrimary = Color.White,

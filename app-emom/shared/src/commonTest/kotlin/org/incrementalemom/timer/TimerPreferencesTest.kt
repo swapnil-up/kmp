@@ -6,7 +6,7 @@ import kotlin.test.assertEquals
 class TimerPreferencesTest {
     @Test
     fun `read and write duration through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(10, prefs.durationMinutes)
         prefs.durationMinutes = 25
         assertEquals(25, prefs.durationMinutes)
@@ -14,7 +14,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `read and write count-in through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(5, prefs.countInSeconds)
         prefs.countInSeconds = 10
         assertEquals(10, prefs.countInSeconds)
@@ -22,7 +22,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `read and write warnings through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(setOf(5), prefs.warnings)
         prefs.warnings = setOf(10, 30)
         assertEquals(setOf(10, 30), prefs.warnings)
@@ -30,7 +30,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `read and write sound enabled through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(true, prefs.soundEnabled)
         prefs.soundEnabled = false
         assertEquals(false, prefs.soundEnabled)
@@ -38,7 +38,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `read and write haptic enabled through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(true, prefs.hapticEnabled)
         prefs.hapticEnabled = false
         assertEquals(false, prefs.hapticEnabled)
@@ -46,7 +46,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `read and write theme mode through interface`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(ThemeMode.System, prefs.themeMode)
         prefs.themeMode = ThemeMode.Dark
         assertEquals(ThemeMode.Dark, prefs.themeMode)
@@ -54,7 +54,7 @@ class TimerPreferencesTest {
 
     @Test
     fun `default values match engine defaults`() {
-        val prefs: TimerPreferences = FakeTimerPreferences()
+        val prefs = FakeTimerPreferences()
         assertEquals(10, prefs.durationMinutes)
         assertEquals(5, prefs.countInSeconds)
         assertEquals(setOf(5), prefs.warnings)
