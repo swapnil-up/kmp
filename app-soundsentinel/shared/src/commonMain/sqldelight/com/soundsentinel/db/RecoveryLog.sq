@@ -1,0 +1,18 @@
+CREATE TABLE RecoveryLog (
+    id TEXT NOT NULL PRIMARY KEY,
+    clip_id TEXT NOT NULL,
+    event TEXT NOT NULL,
+    timestamp INTEGER NOT NULL
+);
+
+selectByClip:
+SELECT * FROM RecoveryLog WHERE clip_id = ? ORDER BY timestamp;
+
+selectAll:
+SELECT * FROM RecoveryLog ORDER BY timestamp DESC;
+
+insert:
+INSERT INTO RecoveryLog(id, clip_id, event, timestamp) VALUES (?, ?, ?, ?);
+
+deleteByClip:
+DELETE FROM RecoveryLog WHERE clip_id = ?;
