@@ -1,4 +1,4 @@
-package com.localscribe.permissions
+package com.kmp.permissions
 
 import androidx.compose.runtime.Composable
 

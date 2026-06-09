@@ -39,6 +39,7 @@ kotlin {
         commonMain.dependencies {
             api(projects.core.platform)
             api(projects.core.database)
+            api(projects.core.ui)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

@@ -1,4 +1,4 @@
-package com.localscribe.permissions
+package com.kmp.permissions
 
 import androidx.compose.runtime.Composable
 
@@ -7,5 +7,4 @@ actual fun RequestRecordAudioPermission(
     trigger: Boolean,
     onGranted: () -> Unit,
     onDenied: () -> Unit,
-) {
-}
+)

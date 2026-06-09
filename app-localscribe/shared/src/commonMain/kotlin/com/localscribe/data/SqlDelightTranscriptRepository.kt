@@ -1,6 +1,6 @@
 package com.localscribe.data
 
-import com.localscribe.IoDispatcher
+import com.kmp.data.IoDispatcher
 import com.localscribe.db.LocalScribeDatabase
 import com.localscribe.db.Transcript
 import com.localscribe.domain.TranscriptModel

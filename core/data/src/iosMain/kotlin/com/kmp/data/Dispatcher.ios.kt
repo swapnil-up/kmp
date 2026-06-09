@@ -1,4 +1,4 @@
-package com.localscribe
+package com.kmp.data
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

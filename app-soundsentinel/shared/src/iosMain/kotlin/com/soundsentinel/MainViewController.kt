@@ -1,5 +1,5 @@
 package com.soundsentinel
 
-import androidx.compose.ui.window.ComposeUIViewController
+import com.kmp.ui.iosMainViewController
 
-fun MainViewController() = ComposeUIViewController { App() }
+fun MainViewController() = iosMainViewController { App() }

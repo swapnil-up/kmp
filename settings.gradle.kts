@@ -42,6 +42,10 @@ include(":app-soundsentinel:androidApp")
 
 include(":core:platform")
 include(":core:database")
+include(":core:ui")
+include(":core:permissions")
+include(":core:di")
+include(":core:data")
 
 // Core modules will be added as they are extracted:
 // include(":core:ui-theme")

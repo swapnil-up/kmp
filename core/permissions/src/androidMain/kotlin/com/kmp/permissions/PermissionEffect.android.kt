@@ -1,4 +1,4 @@
-package com.localscribe.permissions
+package com.kmp.permissions
 
 import android.Manifest
 import android.content.pm.PackageManager
