@@ -33,13 +33,15 @@ includeBuild("build-logic")
 include(":template:shared")
 include(":template:androidApp")
 
-// Apps will be added as they are migrated:
-// include(":app-emom:shared")
-// include(":app-emom:androidApp")
-// include(":app-localscribe:shared")
-// include(":app-localscribe:androidApp")
-// include(":app-soundsentinel:shared")
-// include(":app-soundsentinel:androidApp")
+include(":app-emom:shared")
+include(":app-emom:androidApp")
+include(":app-localscribe:shared")
+include(":app-localscribe:androidApp")
+include(":app-soundsentinel:shared")
+include(":app-soundsentinel:androidApp")
+
+include(":core:platform")
+include(":core:database")
 
 // Core modules will be added as they are extracted:
 // include(":core:ui-theme")

@@ -1,35 +1,12 @@
 package org.incrementalemom
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.driver.android.AndroidSqliteDriver
-
-class AndroidPlatform : Platform {
-    override val name: String = "Android ${Build.VERSION.SDK_INT}"
-}
-
-@SuppressLint("StaticFieldLeak")
-object AndroidContext {
-    private var _appContext: Context? = null
-    fun init(context: Context) { _appContext = context }
-    val appContext: Context? get() = _appContext
-}
-
-actual fun currentTimeMillis(): Long = System.currentTimeMillis()
-
-actual fun createSqlDriver(): SqlDriver {
-    return AndroidSqliteDriver(
-        schema = org.incrementalemom.db.ProudUtilityDatabase.Schema,
-        context = AndroidContext.appContext ?: error("AndroidContext not initialized"),
-        name = "proudutility.db"
-    )
-}
+import com.kmp.platform.AndroidContext
 
 actual fun triggerHaptic() {
     try {
@@ -79,8 +56,6 @@ actual fun stopAllSounds() {
     }
     activePlayers.clear()
 }
-
-actual fun getPlatform(): Platform = AndroidPlatform()
 
 actual fun navigationBarBottomDp(): Float {
     val resources = android.content.res.Resources.getSystem()

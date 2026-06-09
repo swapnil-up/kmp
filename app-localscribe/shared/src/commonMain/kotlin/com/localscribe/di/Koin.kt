@@ -1,9 +1,9 @@
 package com.localscribe.di
 
+import com.kmp.database.createSqlDriver
 import com.localscribe.PlatformActions
 import com.localscribe.clock.Clock
 import com.localscribe.clock.SystemClock
-import com.localscribe.data.DatabaseDriverFactory
 import com.localscribe.data.SqlDelightTranscriptRepository
 import com.localscribe.db.LocalScribeDatabase
 import com.localscribe.domain.TranscriptRepository
@@ -17,7 +17,7 @@ import org.koin.dsl.module
 
 val appModule = module {
     single<Clock> { SystemClock }
-    single { LocalScribeDatabase(get<DatabaseDriverFactory>().createDriver()) }
+    single { LocalScribeDatabase(createSqlDriver(LocalScribeDatabase.Schema, "localscribe.db")) }
     single<TranscriptRepository> { SqlDelightTranscriptRepository(get()) }
     viewModel { RecordingViewModel(get(), get()) }
     viewModel { HistoryViewModel(get()) }

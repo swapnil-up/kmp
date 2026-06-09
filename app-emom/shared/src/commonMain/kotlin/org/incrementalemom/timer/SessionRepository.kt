@@ -1,7 +1,7 @@
 package org.incrementalemom.timer
 
 import app.cash.sqldelight.db.SqlDriver
-import org.incrementalemom.currentTimeMillis
+import com.kmp.platform.currentTimeMillis
 import org.incrementalemom.db.EmomSession
 import org.incrementalemom.db.ProudUtilityDatabase
 

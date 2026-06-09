@@ -1,8 +1,6 @@
 package com.localscribe
 
 import android.app.Application
-import com.localscribe.data.AndroidDriverFactory
-import com.localscribe.data.DatabaseDriverFactory
 import com.localscribe.di.appModule
 import com.localscribe.recording.androidModule
 import com.localscribe.theme.AndroidThemeRepository
@@ -23,7 +21,6 @@ class LocalScribeApp : Application() {
 }
 
 private val platformModule = module {
-    single<DatabaseDriverFactory> { AndroidDriverFactory(androidContext()) }
     single<PlatformActions> { AndroidPlatformActions(androidContext()) }
     single<ThemeRepository> { AndroidThemeRepository(androidContext()) }
 }

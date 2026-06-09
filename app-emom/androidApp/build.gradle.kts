@@ -12,7 +12,7 @@ kotlin {
     }
 }
 dependencies {
-    implementation(projects.shared)
+    implementation(projects.appEmom.shared)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.compose.runtime)

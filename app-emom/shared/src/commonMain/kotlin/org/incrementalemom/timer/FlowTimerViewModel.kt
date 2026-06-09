@@ -7,7 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
-import org.incrementalemom.createSqlDriver
+import com.kmp.database.createSqlDriver
+import org.incrementalemom.db.ProudUtilityDatabase
 import org.incrementalemom.startTimerService
 import org.incrementalemom.stopTimerService
 
@@ -17,7 +18,7 @@ class FlowTimerViewModel : ViewModel() {
         var alertPlayer: AlertPlayer = DefaultAlertPlayer
         var preferences: TimerPreferences = SettingsTimerPreferences()
         var backPressHandler: BackPressHandler = DefaultBackPressHandler
-        var sessionRepository: SessionRepository = SessionRepository(createSqlDriver())
+        var sessionRepository: SessionRepository = SessionRepository(createSqlDriver(ProudUtilityDatabase.Schema, "proudutility.db"))
     }
 
     private val engine = TimerEngine(alertPlayer, viewModelScope)
