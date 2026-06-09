@@ -13,16 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.kmp.theme.NeoDims
+import com.kmp.theme.NeoSectionHeader
 import org.incrementalemom.theme.Dims
 
 @Composable
@@ -80,7 +76,8 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Dims.md)
         ) {
-            SectionHeader(Strings.TIMER_SECTION)
+            NeoSectionHeader(Strings.TIMER_SECTION)
+            Spacer(Modifier.height(Dims.sm))
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -140,12 +137,12 @@ fun SettingsScreen(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(
-                                if (isActive) onSurface else Color.Transparent,
+                                if (isActive) MaterialTheme.colorScheme.primary else Color.Transparent,
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .border(
-                                width = 1.dp,
-                                color = if (isActive) onSurface else onSurface.copy(alpha = 0.2f),
+                                width = NeoDims.border,
+                                color = if (isActive) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .clickable { viewModel.toggleWarning(seconds) }
@@ -159,7 +156,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall,
                             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (isActive) {
-                                MaterialTheme.colorScheme.background
+                                MaterialTheme.colorScheme.onPrimary
                             } else {
                                 onSurface.copy(alpha = 0.5f)
                             }
@@ -172,7 +169,8 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader(Strings.ALERTS_SECTION)
+            NeoSectionHeader(Strings.ALERTS_SECTION)
+            Spacer(Modifier.height(Dims.sm))
 
             SettingsToggle(
                 label = Strings.SOUND,
@@ -196,7 +194,8 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader(Strings.APPEARANCE_SECTION)
+            NeoSectionHeader(Strings.APPEARANCE_SECTION)
+            Spacer(Modifier.height(Dims.sm))
 
             Text(
                 text = Strings.THEME,
@@ -213,7 +212,8 @@ fun SettingsScreen(
             HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
             Spacer(Modifier.height(Dims.md))
 
-            SectionHeader(Strings.HISTORY_SECTION)
+            NeoSectionHeader(Strings.HISTORY_SECTION)
+            Spacer(Modifier.height(Dims.sm))
 
             if (viewModel.sessions.isEmpty()) {
                 Text(
@@ -249,16 +249,6 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SectionHeader(text: String) {
-    Text(
-        text = text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-    )
-    Spacer(Modifier.height(Dims.sm))
-}
-
-@Composable
 private fun SettingsToggle(
     label: String,
     enabled: Boolean,
@@ -269,8 +259,10 @@ private fun SettingsToggle(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(NeoDims.radiusCard))
+            .border(NeoDims.border, MaterialTheme.colorScheme.outline, RoundedCornerShape(NeoDims.radiusCard))
             .clickable(onClick = onToggle)
-            .padding(vertical = Dims.xs)
+            .padding(horizontal = Dims.md, vertical = Dims.sm)
             .semantics { contentDescription = Strings.toggleDesc(label, enabled) },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
@@ -303,11 +295,16 @@ private fun ThemeLabels(current: ThemeMode, onSelect: (ThemeMode) -> Unit) {
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(
-                        if (isActive) onSurface.copy(alpha = 0.1f)
+                        if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)
                         else Color.Transparent
                     )
+                    .border(
+                        width = NeoDims.border,
+                        color = if (isActive) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f),
+                        shape = RoundedCornerShape(6.dp)
+                    )
                     .clickable { onSelect(mode) }
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             ) {
                 Text(
                     text = mode.name,

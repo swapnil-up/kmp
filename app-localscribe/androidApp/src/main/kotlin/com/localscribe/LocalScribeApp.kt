@@ -1,6 +1,7 @@
 package com.localscribe
 
 import android.app.Application
+import com.kmp.platform.AndroidContext
 import com.kmp.preferences.createPreferences
 import com.kmp.preferences.Preferences
 import com.kmp.di.initKoin
@@ -14,6 +15,7 @@ import org.koin.dsl.module
 class LocalScribeApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        AndroidContext.init(this)
         initKoin(listOf(appModule, androidModule, platformModule, transcriptionModule))
     }
 }

@@ -9,15 +9,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import com.kmp.theme.NeoButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,8 +88,8 @@ fun IdleScreen(
                     color = onSurface
                 ),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = onSurface.copy(alpha = 0.12f),
-                    focusedBorderColor = onSurface.copy(alpha = 0.3f),
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedBorderColor = MaterialTheme.colorScheme.outline,
                     cursorColor = onSurface.copy(alpha = 0.5f)
                 ),
                 modifier = Modifier
@@ -101,17 +99,12 @@ fun IdleScreen(
 
             Spacer(Modifier.height(Dims.md))
 
-            Button(
+            NeoButton(
                 onClick = {
                     val n = minutes.toIntOrNull()
                     if (n != null && n in 1..99) viewModel.setDuration(n)
                     viewModel.start()
                 },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = onSurface,
-                    contentColor = MaterialTheme.colorScheme.background
-                ),
                 modifier = Modifier
                     .height(52.dp)
                     .width(180.dp)

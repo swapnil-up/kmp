@@ -5,12 +5,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.kmp.theme.NeobrutalismTheme
 import com.soundsentinel.core.AudioClip
 import com.soundsentinel.core.RecordingState
 import com.soundsentinel.core.Settings
 import com.soundsentinel.ui.DashboardScreen
 import com.soundsentinel.ui.SettingsScreen
 import com.soundsentinel.ui.SoundSentinelUiState
+
+private val SOUNDSENTINEL_ACCENT = Color(0xFF00F5D4)
 
 @Composable
 fun App(
@@ -27,13 +31,7 @@ fun App(
     onShareClip: (AudioClip) -> Unit = {},
     onMergeSession: (List<AudioClip>) -> Unit = {},
 ) {
-    MaterialTheme(
-        colorScheme = if (uiState.currentState is RecordingState.Off) {
-            MaterialTheme.colorScheme
-        } else {
-            MaterialTheme.colorScheme
-        }
-    ) {
+    NeobrutalismTheme(accent = SOUNDSENTINEL_ACCENT) {
         Surface(modifier = Modifier.fillMaxSize()) {
             if (uiState.showSettings) {
                 SettingsScreen(

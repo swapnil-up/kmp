@@ -1,5 +1,7 @@
 package com.localscribe.features.home
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,10 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kmp.theme.NeoButton
 
 @Composable
 fun HomeScreen(
@@ -41,7 +41,8 @@ fun HomeScreen(
         Surface(
             shape = CircleShape,
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.size(88.dp),
+            modifier = Modifier.size(88.dp)
+                .border(2.5.dp, MaterialTheme.colorScheme.outline, CircleShape),
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
@@ -76,10 +77,9 @@ fun HomeScreen(
 
         Spacer(Modifier.weight(1.5f))
 
-        Button(
+        NeoButton(
             onClick = onNavigateToRecording,
             modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = MaterialTheme.shapes.medium,
         ) {
             Text(
                 "\u25CF  Start Recording",
@@ -90,14 +90,18 @@ fun HomeScreen(
 
         Spacer(Modifier.height(12.dp))
 
-        OutlinedButton(
-            onClick = { importLauncher() },
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+        Surface(
+            modifier = Modifier.fillMaxWidth().height(48.dp)
+                .clickable { importLauncher() }
+                .border(2.5.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium),
             shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
         ) {
             Text(
                 "Import Audio File",
+                modifier = Modifier.padding(vertical = 12.dp).fillMaxWidth(),
                 fontSize = 15.sp,
+                textAlign = TextAlign.Center,
             )
         }
     }

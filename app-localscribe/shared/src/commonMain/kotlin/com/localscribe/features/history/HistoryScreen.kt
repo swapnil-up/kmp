@@ -1,5 +1,6 @@
 package com.localscribe.features.history
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kmp.theme.NeoCard
 import com.localscribe.domain.TranscriptModel
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -109,7 +109,8 @@ fun HistoryScreen(onNavigateToTranscript: (Long) -> Unit) {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.size(64.dp)
+                        .border(2.5.dp, MaterialTheme.colorScheme.outline, CircleShape),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
@@ -162,11 +163,8 @@ private fun TranscriptCard(
     onRename: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(
+    NeoCard(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(16.dp),

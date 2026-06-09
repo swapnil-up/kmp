@@ -1,5 +1,6 @@
 package com.localscribe.features.recording
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -122,6 +123,7 @@ fun RecordingScreen(
                         modifier = Modifier.size(80.dp),
                         shape = CircleShape,
                         contentPadding = PaddingValues(0.dp),
+                        border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.error,
                         ),
@@ -164,6 +166,7 @@ fun RecordingScreen(
                             modifier = Modifier.size(72.dp),
                             shape = CircleShape,
                             contentPadding = PaddingValues(0.dp),
+                            border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                             ),
@@ -207,6 +210,7 @@ fun RecordingScreen(
                             modifier = Modifier.size(72.dp),
                             shape = CircleShape,
                             contentPadding = PaddingValues(0.dp),
+                            border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = MaterialTheme.colorScheme.error,
                             ),

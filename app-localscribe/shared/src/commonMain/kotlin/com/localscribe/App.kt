@@ -1,5 +1,6 @@
 package com.localscribe
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,24 +20,35 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.kmp.theme.NeobrutalismTheme
 import com.localscribe.navigation.AppNavHost
 import com.localscribe.navigation.BottomNavItem
 import com.localscribe.navigation.Screen
 import com.localscribe.theme.AppPreferences
-import com.localscribe.theme.LocalScribeTheme
+import com.localscribe.theme.ThemeMode
 import org.koin.compose.koinInject
+
+private val LOCALSCRIBE_ACCENT = Color(0xFF3D5AFE)
 
 @Composable
 fun App(pendingFilePath: MutableState<String?> = mutableStateOf(null)) {
     val appPrefs = koinInject<AppPreferences>()
     var themeMode by remember { mutableStateOf(appPrefs.themeMode) }
 
-    LocalScribeTheme(themeMode = themeMode) {
+    NeobrutalismTheme(
+        accent = LOCALSCRIBE_ACCENT,
+        darkTheme = when (themeMode) {
+            ThemeMode.Dark -> true
+            ThemeMode.Light -> false
+            ThemeMode.System -> isSystemInDarkTheme()
+        }
+    ) {
         val navController = rememberNavController()
         val navBackStackEntry by navController.currentBackStackEntryAsState()
         val currentDestination = navBackStackEntry?.destination

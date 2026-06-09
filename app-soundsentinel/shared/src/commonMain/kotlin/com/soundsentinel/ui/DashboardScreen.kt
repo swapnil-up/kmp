@@ -1,5 +1,6 @@
 package com.soundsentinel.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,12 +15,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +29,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kmp.theme.NeoButton
+import com.kmp.theme.NeoCard
 import com.soundsentinel.core.AudioClip
 import com.soundsentinel.core.RecordingState
 import com.soundsentinel.core.Settings
@@ -111,10 +111,9 @@ fun DashboardScreen(
         val permissionsGranted = uiState.hasAudioPermission && uiState.hasNotificationPermission
 
         if (!permissionsGranted) {
-            Button(
+            NeoButton(
                 onClick = onRequestPermissions,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(16.dp),
             ) {
                 Text("Grant Permissions", fontSize = 16.sp)
             }
@@ -125,7 +124,8 @@ fun DashboardScreen(
             Button(
                 onClick = onStopService,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = MaterialTheme.shapes.medium,
+                border = BorderStroke(2.5.dp, MaterialTheme.colorScheme.outline),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.error,
                 ),
@@ -133,10 +133,9 @@ fun DashboardScreen(
                 Text("Stop Service", fontSize = 16.sp)
             }
         } else {
-            Button(
+            NeoButton(
                 onClick = onStartService,
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(16.dp),
                 enabled = permissionsGranted,
             ) {
                 Text("Start Service", fontSize = 16.sp)
@@ -173,10 +172,8 @@ private fun StatusCard(state: RecordingState) {
         is RecordingState.Finalizing -> Triple(Color(0xFF4CAF50), "Finalizing", "Saving recording...")
     }
 
-    Card(
+    NeoCard(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),

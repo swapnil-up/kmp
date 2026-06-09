@@ -51,6 +51,7 @@ kotlin {
             api(projects.core.ui)
             api(projects.core.di)
             api(projects.core.dataPreferences)
+            api(projects.core.uiTheme)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

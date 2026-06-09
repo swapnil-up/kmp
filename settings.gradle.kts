@@ -47,6 +47,4 @@ include(":core:permissions")
 include(":core:di")
 include(":core:data")
 include(":core:data-preferences")
-
-// Core modules will be added as they are extracted:
-// include(":core:ui-theme")
+include(":core:ui-theme")

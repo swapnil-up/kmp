@@ -13,16 +13,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -37,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kmp.theme.NeoButton
+import com.kmp.theme.NeoCard
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -119,19 +116,19 @@ fun TranscriptScreen(
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    FilledTonalButton(
+                    NeoButton(
                         onClick = { viewModel.copyToClipboard() },
                         modifier = Modifier.weight(1f),
                     ) {
                         Text("Copy")
                     }
-                    FilledTonalButton(
+                    NeoButton(
                         onClick = { viewModel.shareText() },
                         modifier = Modifier.weight(1f),
                     ) {
                         Text("Share")
                     }
-                    FilledTonalButton(
+                    NeoButton(
                         onClick = { exportLauncher() },
                         modifier = Modifier.weight(1f),
                     ) {
@@ -148,13 +145,10 @@ fun TranscriptScreen(
 
                 Spacer(Modifier.height(16.dp))
 
-                Card(
+                NeoCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                    ),
                 ) {
                     Text(
                         text = t.transcript.ifEmpty { "(no text)" },

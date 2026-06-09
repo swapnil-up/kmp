@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +31,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kmp.theme.NeoButton
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -81,7 +81,7 @@ fun TranscribingScreen(
                         Text("You need to download a model before transcribing. Download the Base model (148 MB)?")
                     },
                     confirmButton = {
-                        Button(onClick = { viewModel.downloadAndTranscribe() }) {
+                        NeoButton(onClick = { viewModel.downloadAndTranscribe() }) {
                             Text("Download")
                         }
                     },
@@ -129,7 +129,7 @@ fun TranscribingScreen(
 
                     Spacer(Modifier.height(24.dp))
 
-                    Button(onClick = {
+                    NeoButton(onClick = {
                         viewModel.cancelDownload()
                         onCancel()
                     }) {
@@ -177,7 +177,7 @@ fun TranscribingScreen(
 
                     Spacer(Modifier.height(32.dp))
 
-                    Button(onClick = {
+                    NeoButton(onClick = {
                         viewModel.cancel()
                         onCancel()
                     }) {
@@ -204,12 +204,12 @@ fun TranscribingScreen(
                     )
                     Spacer(Modifier.height(24.dp))
                     if (onGoToSettings != null) {
-                        Button(onClick = onGoToSettings) {
+                        NeoButton(onClick = onGoToSettings) {
                             Text("Go to Settings")
                         }
                         Spacer(Modifier.height(8.dp))
                     }
-                    Button(onClick = onCancel) {
+                    NeoButton(onClick = onCancel) {
                         Text("Back")
                     }
                 }
