@@ -1,8 +1,8 @@
 package com.soundsentinel.platform
 
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.AudioFormat
-import com.soundsentinel.core.ClipStatus
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.AudioFormat
+import com.kmp.engine.audio.ClipStatus
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.db.SoundSentinelDatabase
 import kotlinx.coroutines.Dispatchers

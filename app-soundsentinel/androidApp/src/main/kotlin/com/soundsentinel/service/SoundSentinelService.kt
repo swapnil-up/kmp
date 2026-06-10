@@ -5,12 +5,13 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import android.util.Log
-import com.soundsentinel.core.RecordingEffect
-import com.soundsentinel.core.RecordingState
-import com.soundsentinel.core.Session
-import com.soundsentinel.core.SessionMode
-import com.soundsentinel.core.SessionStatus
-import com.soundsentinel.core.engine.RecordingEngine
+import com.kmp.engine.audio.RecordingEffect
+import com.kmp.engine.audio.RecordingState
+import com.kmp.engine.audio.Session
+import com.kmp.engine.audio.SessionMode
+import com.kmp.engine.audio.SessionStatus
+import com.kmp.engine.audio.RecordingEngine
+import com.kmp.engine.audio.audio.SignalAnalyzer
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.data.repository.RecoveryLogRepository
 import com.soundsentinel.data.repository.SessionRepository
@@ -136,7 +137,7 @@ class SoundSentinelService : Service(), KoinComponent {
                 }
 
                 frameCount++
-                val level = com.soundsentinel.core.audio.SignalAnalyzer.level(frame)
+                val level = SignalAnalyzer.level(frame)
                 val det = engine.detector
                 if (frameCount <= 5 || frameCount % 10 == 0) {
                     Log.i(TAG, "audioLoop: frame=$frameCount" +

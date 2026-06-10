@@ -19,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.RecordingState
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.RecordingEngine
+import com.kmp.engine.audio.RecordingState
+import com.soundsentinel.data.repository.AppSettingsRepository
 import com.soundsentinel.platform.Exporter
 import com.soundsentinel.platform.WavPlayer
 import com.soundsentinel.service.SoundSentinelService
@@ -34,8 +36,8 @@ class MainActivity : ComponentActivity(), KoinComponent {
     companion object { private const val TAG = "SoundSentinel" }
 
     private val controller: UiStateController by inject()
-    private val engine: com.soundsentinel.core.engine.RecordingEngine by inject()
-    private val settingsRepo: com.soundsentinel.data.repository.AppSettingsRepository by inject()
+    private val engine: RecordingEngine by inject()
+    private val settingsRepo: AppSettingsRepository by inject()
     private val wavPlayer: WavPlayer by inject()
     private val exporter: Exporter by inject()
 

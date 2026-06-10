@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kmp.theme.NeoButton
 import com.kmp.theme.NeoCard
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.RecordingState
-import com.soundsentinel.core.Settings
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.RecordingState
+import com.kmp.engine.audio.Settings
 
 @Composable
 fun DashboardScreen(

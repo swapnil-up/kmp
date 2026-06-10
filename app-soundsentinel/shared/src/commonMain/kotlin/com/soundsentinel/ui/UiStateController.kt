@@ -1,7 +1,7 @@
 package com.soundsentinel.ui
 
-import com.soundsentinel.core.ClipStatus
-import com.soundsentinel.core.engine.RecordingEngine
+import com.kmp.engine.audio.ClipStatus
+import com.kmp.engine.audio.RecordingEngine
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.data.repository.SessionRepository
 import com.soundsentinel.platform.UiStateProvider

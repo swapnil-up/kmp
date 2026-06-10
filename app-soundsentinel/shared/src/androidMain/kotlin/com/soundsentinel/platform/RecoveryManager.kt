@@ -1,9 +1,9 @@
 package com.soundsentinel.platform
 
 import android.util.Log
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.ClipStatus
-import com.soundsentinel.core.audio.WavRecovery
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.ClipStatus
+import com.kmp.engine.audio.audio.WavRecovery
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.data.repository.RecoveryLogRepository
 import kotlin.uuid.Uuid

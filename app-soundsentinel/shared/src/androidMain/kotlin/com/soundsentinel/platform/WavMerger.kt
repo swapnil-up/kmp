@@ -1,6 +1,6 @@
 package com.soundsentinel.platform
 
-import com.soundsentinel.core.audio.WavRecovery
+import com.kmp.engine.audio.audio.WavRecovery
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream

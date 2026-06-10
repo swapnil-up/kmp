@@ -25,7 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kmp.theme.NeoCard
-import com.soundsentinel.core.Settings
+import com.kmp.engine.audio.Settings
 import kotlin.math.ln
 import kotlin.math.pow
 

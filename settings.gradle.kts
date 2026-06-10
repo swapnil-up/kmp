@@ -48,3 +48,5 @@ include(":core:di")
 include(":core:data")
 include(":core:data-preferences")
 include(":core:ui-theme")
+
+include(":engines:audio-engine")

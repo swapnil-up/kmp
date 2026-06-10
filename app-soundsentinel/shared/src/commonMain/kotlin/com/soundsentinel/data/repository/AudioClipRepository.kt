@@ -1,7 +1,7 @@
 package com.soundsentinel.data.repository
 
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.ClipStatus
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.ClipStatus
 import kotlin.uuid.Uuid
 
 interface AudioClipRepository {

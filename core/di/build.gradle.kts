@@ -26,6 +26,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+            implementation(projects.core.platform)
         }
     }
 }

@@ -21,9 +21,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kmp.theme.NeoCard
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.ClipStatus
-import com.soundsentinel.core.Session
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.ClipStatus
+import com.kmp.engine.audio.Session
 import kotlin.uuid.Uuid
 
 @Composable

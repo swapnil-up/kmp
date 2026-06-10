@@ -2,12 +2,12 @@
 package com.soundsentinel.service
 
 import android.util.Log
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.AudioFormat
-import com.soundsentinel.core.ClipStatus
-import com.soundsentinel.core.RecordingEffect
-import com.soundsentinel.core.RecordingState
-import com.soundsentinel.core.engine.RecordingEngine
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.AudioFormat
+import com.kmp.engine.audio.ClipStatus
+import com.kmp.engine.audio.RecordingEffect
+import com.kmp.engine.audio.RecordingState
+import com.kmp.engine.audio.RecordingEngine
 import com.soundsentinel.data.repository.AudioClipRepository
 import com.soundsentinel.data.repository.SessionRepository
 import com.soundsentinel.platform.WavFileWriter

@@ -1,8 +1,8 @@
 package com.soundsentinel.platform
 
-import com.soundsentinel.core.Session
-import com.soundsentinel.core.SessionMode
-import com.soundsentinel.core.SessionStatus
+import com.kmp.engine.audio.Session
+import com.kmp.engine.audio.SessionMode
+import com.kmp.engine.audio.SessionStatus
 import com.soundsentinel.data.repository.SessionRepository
 import com.soundsentinel.db.SoundSentinelDatabase
 import kotlinx.coroutines.Dispatchers

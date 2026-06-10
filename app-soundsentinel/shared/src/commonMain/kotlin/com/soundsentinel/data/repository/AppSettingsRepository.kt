@@ -4,7 +4,7 @@ import com.kmp.preferences.Preferences
 import com.kmp.preferences.floatPref
 import com.kmp.preferences.intPref
 import com.kmp.preferences.longPref
-import com.soundsentinel.core.Settings
+import com.kmp.engine.audio.Settings
 
 class AppSettingsRepository(prefs: Preferences) {
     var triggerThreshold by floatPref(prefs, TRIGGER_THRESHOLD, 0.01f)

@@ -7,9 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.kmp.theme.NeobrutalismTheme
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.RecordingState
-import com.soundsentinel.core.Settings
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.RecordingState
+import com.kmp.engine.audio.Settings
 import com.soundsentinel.ui.DashboardScreen
 import com.soundsentinel.ui.SettingsScreen
 import com.soundsentinel.ui.SoundSentinelUiState

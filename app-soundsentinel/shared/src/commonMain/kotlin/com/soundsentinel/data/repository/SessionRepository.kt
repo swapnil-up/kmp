@@ -1,7 +1,7 @@
 package com.soundsentinel.data.repository
 
-import com.soundsentinel.core.Session
-import com.soundsentinel.core.SessionStatus
+import com.kmp.engine.audio.Session
+import com.kmp.engine.audio.SessionStatus
 import kotlinx.datetime.Instant
 import kotlin.uuid.Uuid
 

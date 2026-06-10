@@ -1,9 +1,9 @@
 package com.soundsentinel.ui
 
-import com.soundsentinel.core.AudioClip
-import com.soundsentinel.core.RecordingState
-import com.soundsentinel.core.Session
-import com.soundsentinel.core.Settings
+import com.kmp.engine.audio.AudioClip
+import com.kmp.engine.audio.RecordingState
+import com.kmp.engine.audio.Session
+import com.kmp.engine.audio.Settings
 import kotlin.uuid.Uuid
 
 data class SoundSentinelUiState(
