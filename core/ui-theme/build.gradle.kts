@@ -20,6 +20,7 @@ kotlin {
         namespace = "com.kmp.theme"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        withHostTest { isIncludeAndroidResources = true }
     }
 
     sourceSets {
@@ -27,6 +28,9 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.foundation)
             implementation(compose.ui)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

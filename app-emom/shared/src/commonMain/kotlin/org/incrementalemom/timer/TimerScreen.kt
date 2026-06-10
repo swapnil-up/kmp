@@ -57,7 +57,7 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
     }
 
     DisposableEffect(page, state, selectedTab) {
-        FlowTimerViewModel.backPressHandler.callback = when {
+        viewModel.backPressHandler.callback = when {
             selectedTab == AppTab.Stats -> {
                 { selectedTab = AppTab.Timer }
             }
@@ -72,7 +72,7 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
             }
             else -> null
         }
-        onDispose { FlowTimerViewModel.backPressHandler.callback = null }
+        onDispose { viewModel.backPressHandler.callback = null }
     }
 
     if (showExitDialog) {

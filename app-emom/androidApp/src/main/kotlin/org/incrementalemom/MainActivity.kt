@@ -17,12 +17,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kmp.platform.AndroidContext
+import org.incrementalemom.timer.BackPressHandler
 import org.incrementalemom.timer.FlowTimerViewModel
 import org.incrementalemom.timer.TimerState
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), KoinComponent {
+
+    private val backPressHandler: BackPressHandler by inject()
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -31,8 +36,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-
-        AndroidContext.init(applicationContext)
 
         TimerServiceDelegate.start = {
             requestNotificationPermissionIfNeeded()
@@ -46,9 +49,8 @@ class MainActivity : ComponentActivity() {
             this,
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
-                    val handler = FlowTimerViewModel.backPressHandler
-                    if (handler.callback != null) {
-                        handler.handleBackPressed()
+                    if (backPressHandler.callback != null) {
+                        backPressHandler.handleBackPressed()
                     } else {
                         this@MainActivity.finish()
                     }
@@ -76,7 +78,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun KeepScreenOnEffect() {
-    val viewModel = viewModel<FlowTimerViewModel>()
+    val viewModel = koinViewModel<FlowTimerViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val activity = LocalContext.current as? ComponentActivity
 

@@ -23,6 +23,7 @@ kotlin {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
+        withHostTest { isIncludeAndroidResources = true }
     }
 
     sourceSets {
@@ -31,6 +32,9 @@ kotlin {
         }
         androidMain.dependencies {
             api(projects.core.platform)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

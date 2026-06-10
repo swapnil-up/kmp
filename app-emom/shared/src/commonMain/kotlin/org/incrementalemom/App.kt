@@ -6,17 +6,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kmp.theme.NeobrutalismTheme
 import org.incrementalemom.timer.FlowTimerViewModel
 import org.incrementalemom.timer.ThemeMode
 import org.incrementalemom.timer.TimerScreen
+import org.koin.compose.viewmodel.koinViewModel
 
 private val EMOM_ACCENT = Color(0xFFFFD60A)
 
 @Composable
 fun App() {
-    val viewModel = viewModel<FlowTimerViewModel>()
+    val viewModel = koinViewModel<FlowTimerViewModel>()
 
     NeobrutalismTheme(
         accent = EMOM_ACCENT,

@@ -18,6 +18,7 @@ kotlin {
         namespace = "com.kmp.database"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        withHostTest { isIncludeAndroidResources = true }
     }
 
     sourceSets {
@@ -30,6 +31,9 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
+        }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
         }
     }
 }

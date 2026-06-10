@@ -7,23 +7,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
-import com.kmp.preferences.createPreferences
-import com.kmp.preferences.Preferences
-import com.kmp.database.createSqlDriver
-import org.incrementalemom.db.ProudUtilityDatabase
 import org.incrementalemom.startTimerService
 import org.incrementalemom.stopTimerService
 
-class FlowTimerViewModel : ViewModel() {
+class FlowTimerViewModel(
+    private val appPrefs: AppTimerPreferences,
+    private val alertPlayer: AlertPlayer,
+    val backPressHandler: BackPressHandler,
+    private val sessionRepository: SessionRepository,
+) : ViewModel() {
 
-    companion object {
-        var prefs: Preferences = createPreferences("emom")
-        var alertPlayer: AlertPlayer = DefaultAlertPlayer
-        var backPressHandler: BackPressHandler = DefaultBackPressHandler
-        var sessionRepository: SessionRepository = SessionRepository(createSqlDriver(ProudUtilityDatabase.Schema, "proudutility.db"))
-    }
-
-    private val appPrefs = AppTimerPreferences(prefs)
     private val engine = TimerEngine(alertPlayer, viewModelScope)
     val state: StateFlow<TimerState> = engine.state
     val durationMinutes: Int get() = engine.durationMinutes
