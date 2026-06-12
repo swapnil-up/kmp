@@ -9,7 +9,6 @@ kotlin {
         namespace = "com.kmp.template.shared"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
-
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
@@ -24,7 +23,6 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "TemplateShared"
-            isStatic = true
         }
     }
 

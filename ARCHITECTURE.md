@@ -1,0 +1,206 @@
+# KMP Monorepo Architecture
+
+## Core Principles
+
+### 1. Shared Core, Independent Apps
+
+```
+kmp/
+├── core/          -- shared KMP libraries (platform, database, ui, permissions, di, data, preferences, theme)
+├── engines/       -- standalone engines used by one or more apps
+├── app-*/         -- individual apps (each is a directory with shared/ + androidApp/ + iosApp/)
+├── template/      -- blueprint for scaffolding new apps
+└── build-logic/   -- convention plugins shared across all apps
+```
+
+Each app is independent: its own package, its own SQLDelight database, its own Koin module, its own
+features. Apps depend only on `core/*` and `engines/*` — never on each other.
+
+### 2. Convention over Configuration via `build-logic`
+
+The `kmp.shared.convention` plugin (in `build-logic/`) bakes in:
+- `kotlin.multiplatform`
+- `com.android.kotlin.multiplatform.library`
+- `org.jetbrains.compose`
+- `org.jetbrains.kotlin.plugin.compose`
+- iOS targets (`iosArm64`, `iosSimulatorArm64`)
+
+Apps just apply `id("kmp.shared.convention")` — no need to repeat these.
+
+**When you update Compose/Kotlin/AGP versions**, change them once in
+`gradle/libs.versions.toml` and every app picks them up automatically.
+
+### 3. Version Catalog as Single Source of Truth
+
+All dependency versions live in `gradle/libs.versions.toml`. No hardcoded versions in any
+`build.gradle.kts`. When you add a new library:
+1. Add the version + library entry in `libs.versions.toml`
+2. Reference via `libs.some.library` in the app's `build.gradle.kts`
+
+**When you update a dependency** (e.g. Koin 4.2.1 → 4.3.0): change the version in `libs.versions.toml`
+and every app picks it up.
+
+### 4. Apps Are Thin Shells + Feature Modules
+
+Each app's `shared/` module follows feature-oriented packaging:
+
+```
+app-<name>/shared/src/commonMain/kotlin/com/<app>/
+├── App.kt                -- root composable
+├── Platform.kt           -- expect declarations
+├── di/                   -- Koin modules
+├── theme/                -- app-specific theme overrides
+├── navigation/           -- NavGraph (if needed)
+├── domain/               -- domain models, repository interfaces
+├── data/                 -- repository implementations (SQLDelight, etc.)
+└── features/
+    ├── home/             -- one directory per feature
+    ├── recording/
+    ├── settings/
+    └── ...
+```
+
+The `androidApp/` module is a thin shell: `MainActivity` + `Application` class + Android-specific
+services. The `iosApp/` is an Xcode project hosting Compose via `ComposeUIViewController`.
+
+## Adding a New App
+
+Use the scaffold script:
+
+```bash
+python3 scripts/scaffold-app.py <name> [--package com.example]
+```
+
+This copies `template/`, renames namespace and framework `baseName`, and registers
+the app in `settings.gradle.kts`.
+
+### Manual steps (if not using the script)
+
+The scaffold script automates these:
+
+1. Copy `template/` → `app-<name>/`
+2. Replace `com.kmp.template.shared` with `com.<app>.shared` in `shared/build.gradle.kts`
+3. Replace `TemplateShared` with `<Name>Shared` for the iOS framework `baseName`
+4. Replace `com.kmp.template` with `com.<app>` in `androidApp/build.gradle.kts`
+5. Register `include(":app-<name>:shared")` and `include(":app-<name>:androidApp")` in `settings.gradle.kts`
+
+### After scaffolding
+
+Add core dependencies and features in the generated `shared/build.gradle.kts`:
+
+```kotlin
+commonMain.dependencies {
+    api(projects.core.platform)
+    api(projects.core.database)
+    api(projects.core.di)
+    api(projects.core.uiTheme)
+    api(projects.core.dataPreferences)
+    // ... add what you need
+}
+```
+
+Build:
+
+```bash
+./gradlew :app-<name>:androidApp:assembleDebug
+```
+
+## Cross-Cutting Changes (One Fix for All Apps)
+
+| Change | Where to edit |
+|--------|--------------|
+| Compose version | `gradle/libs.versions.toml` → `composeMultiplatform` |
+| Kotlin version | `gradle/libs.versions.toml` → `kotlin` |
+| AGP version | `gradle/libs.versions.toml` → `agp` |
+| SQLDelight version | `gradle/libs.versions.toml` → `sqldelight` |
+| Koin version | `gradle/libs.versions.toml` → `koin` |
+| Android compileSdk/minSdk/targetSdk | `gradle/libs.versions.toml` → `android-*` (update per-app `compileSdk`/`minSdk` references in each `shared/build.gradle.kts` too) |
+| iOS target config | `build-logic/.../KmpSharedConventionPlugin.kt` |
+| Common Compose/Android plugins | `build-logic/.../KmpSharedConventionPlugin.kt` |
+| Gradle version | `gradle/wrapper/gradle-wrapper.properties` |
+
+**Rule of thumb**: If a setting is the same across all apps, push it into `build-logic/`. If it's a
+version, put it in `libs.versions.toml`. If it varies per app, keep it in the app's `build.gradle.kts`.
+
+## Patterns That Scale
+
+### Dependency Direction
+
+```
+apps (app-*/shared) → core/*, engines/*
+core/* → nothing (pure KMP libraries)
+engines/* → core/* only (if needed)
+```
+
+Apps never import from other apps. Core modules never depend on apps.
+
+### Fine-Grained Core Modules
+
+Core modules are small and focused: `platform`, `database`, `ui`, `permissions`, `di`, `data`,
+`data-preferences`, `ui-theme`. Apps only pull in what they need. If a core module grows too large,
+split it.
+
+### expect/actual per Platform Concern
+
+Platform-specific implementations use the `expect`/`actual` pattern:
+- `core:platform`: `currentTimeMillis()`, `getPlatform()`
+- `core:database`: SQLDelight `SqlDriver` factory
+- `core:di`: Koin `initKoin()`
+- `core:data`: `IoDispatcher`
+- `core:permissions`: Record-audio permission composable
+
+### Each App Owns Its Database
+
+Each app declares its own SQLDelight database with its own schema. No shared databases. This keeps
+apps decoupled and makes it safe to change schema in one app without affecting others.
+
+### AGENTS.md per App
+
+Each app has its own `AGENTS.md` (and/or `CONTEXT.md`) that documents:
+- How to build/test/run
+- App-specific jargon and domain language
+- Key architectural decisions
+
+This is how agents know what to do when working on a specific app. Keep them updated.
+
+## CI / Automation Opportunities
+
+Current state: no CI pipelines defined. As the repo grows to 20-30 apps, consider:
+
+1. **Selective builds**: Build only changed apps and their dependencies
+   ```bash
+   ./gradlew :app-<changed>:androidApp:assembleDebug
+   ```
+
+2. **Matrix CI**: Run each app's tests in parallel on separate CI runners
+
+3. **Template validation**: Script that checks all `build.gradle.kts` files follow convention
+   (e.g., all use `kmp.shared.convention`, all have correct structure)
+
+4. **App health check**: A script that verifies every registered app in `settings.gradle.kts`
+   has all required directories and build files
+
+## Testing
+
+### Per-App Testing
+
+```bash
+./gradlew :app-<name>:shared:testAndroidHostTest   # Host-side tests
+./gradlew :app-<name>:androidApp:assembleDebug       # Android build
+```
+
+### Shared Core Testing
+
+```bash
+./gradlew :core:<module>:testAndroidHostTest         # Host-side tests for a core module
+```
+
+Keep core modules tested in isolation. Each `core/*` module should have its own `commonTest`.
+
+## Future Considerations
+
+- **Gradle build cache** is already enabled in `gradle.properties` — it reduces rebuild time.
+- **Configuration cache** is enabled — speeds up subsequent Gradle invocations.
+- **Composite builds**: If `build-logic` grows complex, extract it into a separate repo with
+  published artifacts.
+- **Gradle's `--rerun-tasks`** to force a clean rebuild when things get weird.
