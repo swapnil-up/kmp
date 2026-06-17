@@ -39,6 +39,8 @@ include(":app-localscribe:shared")
 include(":app-localscribe:androidApp")
 include(":app-soundsentinel:shared")
 include(":app-soundsentinel:androidApp")
+include(":app-wirepro:shared")
+include(":app-wirepro:androidApp")
 
 include(":core:platform")
 include(":core:database")
@@ -50,3 +52,4 @@ include(":core:data-preferences")
 include(":core:ui-theme")
 
 include(":engines:audio-engine")
+include(":engines:electrical-engine")
