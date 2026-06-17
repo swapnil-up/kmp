@@ -38,6 +38,7 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            api(projects.core.uiTheme)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

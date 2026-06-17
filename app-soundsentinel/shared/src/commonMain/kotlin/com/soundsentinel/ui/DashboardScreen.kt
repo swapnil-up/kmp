@@ -18,9 +18,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import com.kmp.theme.CoreIcons
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,16 +71,10 @@ fun DashboardScreen(
             )
             Row {
                 IconButton(onClick = onToggleDebug) {
-                    Text(
-                        text = "\u2139",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Icon(painterResource(CoreIcons.Info), contentDescription = "Debug info", tint = MaterialTheme.colorScheme.onSurface)
                 }
                 IconButton(onClick = onToggleSettings) {
-                    Text(
-                        text = "\u2699",
-                        style = MaterialTheme.typography.titleLarge,
-                    )
+                    Icon(painterResource(CoreIcons.Settings), contentDescription = "Settings", tint = MaterialTheme.colorScheme.onSurface)
                 }
             }
         }

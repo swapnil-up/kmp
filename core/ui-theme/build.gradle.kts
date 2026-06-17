@@ -28,6 +28,7 @@ kotlin {
             implementation(compose.material3)
             implementation(compose.foundation)
             implementation(compose.ui)
+            implementation(compose.components.resources)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))

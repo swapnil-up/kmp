@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import com.kmp.theme.CoreIcons
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kmp.permissions.RequestRecordAudioPermission
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -72,12 +75,10 @@ fun RecordingScreen(
                 title = { },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Text(
-                            "\u2190",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface,
+                        Icon(
+                            painterResource(CoreIcons.ArrowBack),
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                 },
@@ -156,7 +157,7 @@ fun RecordingScreen(
                                 containerColor = MaterialTheme.colorScheme.tertiary,
                             ),
                         ) {
-                            Text("\u275A\u275A", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            Icon(painterResource(CoreIcons.Pause), contentDescription = "Pause", tint = MaterialTheme.colorScheme.onTertiary)
                         }
                         Button(
                             onClick = {
@@ -200,7 +201,7 @@ fun RecordingScreen(
                                 containerColor = MaterialTheme.colorScheme.primary,
                             ),
                         ) {
-                            Text("\u25B6", fontSize = 20.sp)
+                            Icon(painterResource(CoreIcons.PlayArrow), contentDescription = "Resume", tint = MaterialTheme.colorScheme.onPrimary)
                         }
                         Button(
                             onClick = {

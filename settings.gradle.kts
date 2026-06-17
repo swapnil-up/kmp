@@ -52,4 +52,3 @@ include(":core:data-preferences")
 include(":core:ui-theme")
 
 include(":engines:audio-engine")
-include(":engines:electrical-engine")

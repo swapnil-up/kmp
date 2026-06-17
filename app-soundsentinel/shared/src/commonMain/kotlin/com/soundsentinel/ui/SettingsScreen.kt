@@ -10,9 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.kmp.theme.CoreIcons
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -74,10 +77,7 @@ fun SettingsScreen(
                 ))
                 onClose()
             }) {
-                Text(
-                    text = "\u2713",
-                    style = MaterialTheme.typography.titleLarge,
-                )
+                Icon(painterResource(CoreIcons.Check), contentDescription = "Confirm", tint = MaterialTheme.colorScheme.onSurface)
             }
         }
 

@@ -11,9 +11,24 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE_DIR = REPO_ROOT / "template"
 SETTINGS_FILE = REPO_ROOT / "settings.gradle.kts"
 
+OLD_PACKAGE = "com.kmp.template"
+OLD_PACKAGE_PATH = OLD_PACKAGE.replace(".", "/")
+
 
 def to_camel(name: str) -> str:
     return "".join(word.capitalize() for word in re.split(r"[-_]", name))
+
+
+def to_display_label(name: str) -> str:
+    """Convert 'my-app' or 'my_app' to 'My App'."""
+    parts = re.split(r"[-_]", name.replace("app-", ""))
+    return " ".join(word.capitalize() for word in parts)
+
+
+def to_project_accessor(name: str) -> str:
+    """Convert 'app-my-fix' to 'appMyFix' for Gradle typesafe accessors."""
+    parts = re.split(r"[-_]", name)
+    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
 
 
 def main() -> None:
@@ -25,6 +40,7 @@ def main() -> None:
     raw = args.name
     app_dir = raw if raw.startswith("app-") else f"app-{raw}"
     app_path = REPO_ROOT / app_dir
+    slug = re.sub(r"^app-", "", app_dir)
 
     if app_path.exists():
         print(f"Error: {app_path} already exists")
@@ -33,34 +49,80 @@ def main() -> None:
     if args.package:
         package = args.package
     else:
-        slug = re.sub(r"[^a-z0-9]", "", raw.lower().replace("app-", ""))
-        package = f"com.kmp.{slug}"
+        safe_slug = re.sub(r"[^a-z0-9]", "", slug.lower())
+        package = f"com.kmp.{safe_slug}"
 
     namespace = f"{package}.shared"
-    framework_base = f"{to_camel(raw)}Shared"
+    framework_base = f"{to_camel(slug)}Shared"
+    display_label = to_display_label(slug)
 
     shutil.copytree(TEMPLATE_DIR, app_path)
     print(f"Created {app_path}/")
 
-    # shared/build.gradle.kts
+    new_package_path = package.replace(".", "/")
+
+    # ---- Fix .kt source files: move to correct package path + update declarations ----
+    for kt_file in sorted(app_path.rglob("*.kt")):
+        content = kt_file.read_text()
+        content = content.replace(f"package {OLD_PACKAGE}", f"package {package}")
+
+        old_path_str = OLD_PACKAGE_PATH
+        if old_path_str in str(kt_file):
+            new_path = Path(str(kt_file).replace(old_path_str, new_package_path))
+            new_path.parent.mkdir(parents=True, exist_ok=True)
+            new_path.write_text(content)
+            kt_file.unlink()
+            print(f"  moved {new_path.relative_to(app_path)}")
+        else:
+            kt_file.write_text(content)
+            print(f"  updated {kt_file.relative_to(app_path)}")
+
+    # ---- Remove stale old-package directories ----
+    for source_root in [
+        "shared/src/commonMain/kotlin",
+        "shared/src/iosMain/kotlin",
+        "androidApp/src/main/java",
+    ]:
+        stale_dir = app_path / source_root / OLD_PACKAGE_PATH
+        if stale_dir.exists():
+            shutil.rmtree(stale_dir)
+            print(f"  removed stale {stale_dir.relative_to(app_path)}/")
+            # Clean empty parent dirs upward
+            parts = OLD_PACKAGE_PATH.split("/")
+            for i in range(len(parts) - 1, 0, -1):
+                parent = app_path / source_root / "/".join(parts[:i])
+                if parent.exists() and not any(parent.iterdir()):
+                    parent.rmdir()
+                    print(f"  removed empty {parent.relative_to(app_path)}/")
+
+    # ---- shared/build.gradle.kts ----
     shared_build = app_path / "shared" / "build.gradle.kts"
     if shared_build.exists():
         content = shared_build.read_text()
-        content = content.replace("com.kmp.template.shared", namespace)
+        content = content.replace(f"{OLD_PACKAGE}.shared", namespace)
         content = content.replace("TemplateShared", framework_base)
         shared_build.write_text(content)
         print(f"  namespace -> {namespace}")
         print(f"  baseName  -> {framework_base}")
 
-    # androidApp/build.gradle.kts
+    # ---- androidApp/build.gradle.kts ----
     android_build = app_path / "androidApp" / "build.gradle.kts"
     if android_build.exists():
         content = android_build.read_text()
-        content = content.replace("com.kmp.template", package)
+        content = content.replace(OLD_PACKAGE, package)
+        content = content.replace("projects.template.shared", f"projects.{to_project_accessor(app_dir)}.shared")
         android_build.write_text(content)
         print(f"  android namespace / applicationId -> {package}")
 
-    # settings.gradle.kts
+    # ---- AndroidManifest.xml ----
+    manifest = app_path / "androidApp" / "src" / "main" / "AndroidManifest.xml"
+    if manifest.exists():
+        content = manifest.read_text()
+        content = content.replace('android:label="Template"', f'android:label="{display_label}"')
+        manifest.write_text(content)
+        print(f"  app label -> {display_label}")
+
+    # ---- settings.gradle.kts ----
     settings_content = SETTINGS_FILE.read_text()
     shared_line = f'include(":{app_dir}:shared")'
     android_line = f'include(":{app_dir}:androidApp")'

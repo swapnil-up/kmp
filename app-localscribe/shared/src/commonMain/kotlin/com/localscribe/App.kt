@@ -1,16 +1,13 @@
 package com.localscribe
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -22,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -32,6 +28,7 @@ import com.localscribe.navigation.BottomNavItem
 import com.localscribe.navigation.Screen
 import com.localscribe.theme.AppPreferences
 import com.localscribe.theme.ThemeMode
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 
 private val LOCALSCRIBE_ACCENT = Color(0xFF3D5AFE)
@@ -82,21 +79,7 @@ fun App(pendingFilePath: MutableState<String?> = mutableStateOf(null)) {
                             } == true
 
                             NavigationBarItem(
-                                icon = {
-                                    if (selected) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(6.dp)
-                                                .padding(bottom = 2.dp),
-                                        ) {
-                                            Surface(
-                                                modifier = Modifier.size(6.dp),
-                                                shape = CircleShape,
-                                                color = MaterialTheme.colorScheme.primary,
-                                            ) {}
-                                        }
-                                    }
-                                },
+                                icon = { Icon(painterResource(item.icon), contentDescription = item.label) },
                                 label = {
                                     Text(
                                         item.label,
