@@ -28,7 +28,7 @@ def to_display_label(name: str) -> str:
 def to_project_accessor(name: str) -> str:
     """Convert 'app-my-fix' to 'appMyFix' for Gradle typesafe accessors."""
     parts = re.split(r"[-_]", name)
-    return parts[0].lower() + "".join(p.capitalize() for p in parts[1:])
+    return parts[0].lower() + "".join(p[0].upper() + p[1:] if p else "" for p in parts[1:])
 
 
 def main() -> None:

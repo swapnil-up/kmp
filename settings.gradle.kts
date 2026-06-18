@@ -41,6 +41,8 @@ include(":app-soundsentinel:shared")
 include(":app-soundsentinel:androidApp")
 include(":app-wirepro:shared")
 include(":app-wirepro:androidApp")
+include(":app-StrideZen:shared")
+include(":app-StrideZen:androidApp")
 
 include(":core:platform")
 include(":core:database")

@@ -2,6 +2,7 @@
 
 Three Kotlin Multiplatform apps sharing core modules:
 
+- **StrideZen** — Cadence-aware running tracker with haptic biofeedback
 - **Incremental EMOM** — EMOM workout timer with audio/haptic feedback
 - **LocalScribe** — Voice transcription with Whisper
 - **SoundSentinel** — Audio monitoring and analysis
@@ -21,6 +22,14 @@ core/
   data/             — IoDispatcher expect/actual
 template/           — Scaffolding for new KMP apps
 build-logic/        — Convention plugins
+```
+
+## Prerequisites
+
+**Java 17+** is required (Gradle 8.x enforces this). Set `JAVA_HOME` if your default is older:
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
 ```
 
 ## Running
