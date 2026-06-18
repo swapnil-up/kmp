@@ -24,6 +24,7 @@ dependencies {
 android {
     namespace = "com.stridezen"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
+    buildFeatures { buildConfig = true }
 
     defaultConfig {
         applicationId = "com.stridezen"
