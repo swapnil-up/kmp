@@ -8,3 +8,10 @@ expect fun RequestRecordAudioPermission(
     onGranted: () -> Unit,
     onDenied: () -> Unit,
 )
+
+@Composable
+expect fun RequestCameraPermission(
+    trigger: Boolean,
+    onGranted: () -> Unit,
+    onDenied: () -> Unit,
+)

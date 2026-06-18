@@ -36,3 +36,30 @@ actual fun RequestRecordAudioPermission(
         }
     }
 }
+
+@Composable
+actual fun RequestCameraPermission(
+    trigger: Boolean,
+    onGranted: () -> Unit,
+    onDenied: () -> Unit,
+) {
+    val context = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) onGranted() else onDenied()
+    }
+    LaunchedEffect(trigger) {
+        if (trigger) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.CAMERA
+            ) == PackageManager.PERMISSION_GRANTED
+            if (hasPermission) {
+                onGranted()
+            } else {
+                launcher.launch(Manifest.permission.CAMERA)
+            }
+        }
+    }
+}

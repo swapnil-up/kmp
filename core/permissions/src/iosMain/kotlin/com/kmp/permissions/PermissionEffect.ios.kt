@@ -8,3 +8,10 @@ actual fun RequestRecordAudioPermission(
     onGranted: () -> Unit,
     onDenied: () -> Unit,
 )
+
+@Composable
+actual fun RequestCameraPermission(
+    trigger: Boolean,
+    onGranted: () -> Unit,
+    onDenied: () -> Unit,
+)
