@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.appEmom.shared)
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.compose.runtime)
     implementation(libs.compose.ui)
     implementation(libs.androidx.lifecycle.viewmodelCompose)
