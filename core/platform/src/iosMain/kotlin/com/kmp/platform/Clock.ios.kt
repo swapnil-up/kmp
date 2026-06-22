@@ -1,4 +1,6 @@
 package com.kmp.platform
 
+import kotlinx.datetime.Clock
+
 actual fun currentTimeMillis(): Long =
-    (platform.Foundation.NSDate().timeIntervalSince1970 * 1000).toLong()
+    Clock.System.now().toEpochMilliseconds()

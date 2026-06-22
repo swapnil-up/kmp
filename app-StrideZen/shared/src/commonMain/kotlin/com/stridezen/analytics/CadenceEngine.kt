@@ -1,7 +1,6 @@
 package com.stridezen.analytics
 
 import kotlin.math.sqrt
-import com.kmp.platform.currentTimeMillis
 
 data class AccelerometerSample(
     val x: Float,
@@ -13,46 +12,46 @@ data class AccelerometerSample(
 class CadenceEngine(
     private val windowSizeMs: Long = 3000L,
     private val minStepIntervalMs: Long = 250L,
-    private val alpha: Float = 0.35f,
-    private val thresholdMultiplier: Float = 2.5f,
-    private val statsWindowSize: Int = 50
+    private val gravityAlpha: Float = 0.05f,
+    private val fastAlpha: Float = 0.30f,
+    private val slowAlpha: Float = 0.05f,
+    private val noiseFloor: Float = 0.5f
 ) {
-    private var lastFiltered: Float = 0f
-    private val statsBuffer = FloatArray(statsWindowSize)
-    private var statsIndex = 0
-    private var statsCount = 0
+    private var gravityEst: Float = 9.81f
+    private var fastEma: Float = 0f
+    private var slowEma: Float = 0f
+    private var prevBp: Float = 0f
+    private var initialized = false
     private val stepTimestamps = mutableListOf<Long>()
-    private var aboveThreshold = false
 
     var currentSpm: Float = 0f
         private set
 
     fun processSample(x: Float, y: Float, z: Float, timestampMs: Long): Float {
-        val rawMagnitude = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
-        val filtered = lastFiltered + alpha * (rawMagnitude - lastFiltered)
-        lastFiltered = filtered
+        val magnitude = sqrt((x * x + y * y + z * z).toDouble()).toFloat()
 
-        statsBuffer[statsIndex] = filtered
-        statsIndex = (statsIndex + 1) % statsWindowSize
-        if (statsCount < statsWindowSize) statsCount++
+        gravityEst += gravityAlpha * (magnitude - gravityEst)
+        val hpSignal = magnitude - gravityEst
 
-        val mean = statsBuffer.take(statsCount).average().toFloat()
-        val variance = statsBuffer.take(statsCount)
-            .map { (it - mean) * (it - mean) }
-            .average()
-            .toFloat()
-        val std = sqrt(variance.toDouble()).toFloat()
-        val threshold = mean + thresholdMultiplier * std
+        if (!initialized) {
+            fastEma = hpSignal
+            slowEma = hpSignal
+            prevBp = hpSignal
+            initialized = true
+            return 0f
+        }
 
-        if (filtered > threshold && !aboveThreshold) {
-            aboveThreshold = true
+        fastEma += fastAlpha * (hpSignal - fastEma)
+        slowEma += slowAlpha * (hpSignal - slowEma)
+        val bpSignal = fastEma - slowEma
+
+        if (prevBp < 0 && bpSignal >= 0 && kotlin.math.abs(hpSignal) > noiseFloor) {
             val lastStep = stepTimestamps.lastOrNull() ?: 0L
             if (timestampMs - lastStep >= minStepIntervalMs) {
                 stepTimestamps.add(timestampMs)
             }
-        } else if (filtered <= threshold) {
-            aboveThreshold = false
         }
+        prevBp = bpSignal
 
         val cutoff = timestampMs - windowSizeMs
         stepTimestamps.removeAll { it < cutoff }
@@ -62,12 +61,12 @@ class CadenceEngine(
     }
 
     fun reset() {
-        lastFiltered = 0f
-        statsBuffer.fill(0f)
-        statsIndex = 0
-        statsCount = 0
+        gravityEst = 9.81f
+        fastEma = 0f
+        slowEma = 0f
+        prevBp = 0f
+        initialized = false
         stepTimestamps.clear()
-        aboveThreshold = false
     }
 
     private fun calculateSpm(): Float {

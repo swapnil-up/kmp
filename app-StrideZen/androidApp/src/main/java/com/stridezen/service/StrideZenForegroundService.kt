@@ -82,7 +82,8 @@ class StrideZenForegroundService : Service(), SensorEventListener, LocationListe
                 locationManager.removeUpdates(this)
                 fileWriter?.close()
                 rawFileWriter?.close()
-                updateNotification("Run Complete")
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
                 return START_NOT_STICKY
             }
             ACTION_DISCARD -> {
@@ -126,7 +127,7 @@ class StrideZenForegroundService : Service(), SensorEventListener, LocationListe
         val y = event.values[1]
         val z = event.values[2]
         val magnitude = kotlin.math.sqrt((x * x + y * y + z * z).toDouble()).toFloat()
-        val timestampMs = currentTimeMillis()
+        val timestampMs = event.timestamp / 1_000_000L
         rawFileWriter?.write("$timestampMs,$x,$y,$z\n")
         val spm = cadenceEngine.processSample(x, y, z, timestampMs)
         sessionManager.updateCadence(spm)
