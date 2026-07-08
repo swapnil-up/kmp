@@ -56,7 +56,7 @@ class TimerService : Service() {
             Notification.Builder(this)
         }
         return builder
-            .setContentTitle("EMOM Timer")
+            .setContentTitle("Incremental EMOM")
             .setContentText("Workout in progress")
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setOngoing(true)

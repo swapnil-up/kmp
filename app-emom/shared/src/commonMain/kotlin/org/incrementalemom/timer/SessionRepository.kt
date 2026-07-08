@@ -3,10 +3,10 @@ package org.incrementalemom.timer
 import app.cash.sqldelight.db.SqlDriver
 import com.kmp.platform.currentTimeMillis
 import org.incrementalemom.db.EmomSession
-import org.incrementalemom.db.ProudUtilityDatabase
+import org.incrementalemom.db.EmomDatabase
 
 class SessionRepository(driver: SqlDriver) {
-    private val database = ProudUtilityDatabase(driver)
+    private val database = EmomDatabase(driver)
     private val queries = database.emomSessionQueries
 
     fun save(

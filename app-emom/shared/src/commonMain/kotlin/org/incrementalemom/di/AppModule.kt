@@ -3,7 +3,7 @@ package org.incrementalemom.di
 import com.kmp.database.createSqlDriver
 import com.kmp.preferences.Preferences
 import com.kmp.preferences.createPreferences
-import org.incrementalemom.db.ProudUtilityDatabase
+import org.incrementalemom.db.EmomDatabase
 import org.incrementalemom.timer.AlertPlayer
 import org.incrementalemom.timer.AppTimerPreferences
 import org.incrementalemom.timer.BackPressHandler
@@ -20,7 +20,7 @@ val appModule = module {
     single<AlertPlayer> { DefaultAlertPlayer }
     single<BackPressHandler> { DefaultBackPressHandler }
     single {
-        SessionRepository(createSqlDriver(ProudUtilityDatabase.Schema, "proudutility.db"))
+        SessionRepository(createSqlDriver(EmomDatabase.Schema, "emom.db"))
     }
     viewModel { FlowTimerViewModel(get(), get(), get(), get()) }
 }

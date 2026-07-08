@@ -69,7 +69,7 @@ implementation(libs.sqldelight.runtime)
 
 sqldelight {
     databases {
-        create("ProudUtilityDatabase") {
+        create("EmomDatabase") {
             packageName.set("org.incrementalemom.db")
         }
     }
