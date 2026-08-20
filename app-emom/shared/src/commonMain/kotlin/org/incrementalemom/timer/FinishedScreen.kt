@@ -33,7 +33,7 @@ fun FinishedScreen(state: TimerState.Finished) {
 
         Text(
             text = state.message,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.displayLarge.copy(fontSize = 96.sp),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground
         )

@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun RunningScreen(
@@ -34,8 +35,7 @@ fun RunningScreen(
 
         Text(
             text = state.displayText,
-            style = if (isAlert) MaterialTheme.typography.displayMedium
-                    else MaterialTheme.typography.displaySmall,
+            style = MaterialTheme.typography.displayLarge.copy(fontSize = 96.sp),
             textAlign = TextAlign.Center,
             color = if (state.alertStep == 0) MaterialTheme.colorScheme.primary
                     else MaterialTheme.colorScheme.onBackground
@@ -45,7 +45,7 @@ fun RunningScreen(
 
         Text(
             text = Strings.roundsLabel(state.currentRound, state.totalRounds),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp),
             color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f)
         )
 

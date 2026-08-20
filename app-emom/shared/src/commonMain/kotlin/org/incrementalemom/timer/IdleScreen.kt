@@ -83,7 +83,8 @@ fun IdleScreen(
                 },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                textStyle = MaterialTheme.typography.displaySmall.copy(
+                textStyle = MaterialTheme.typography.displayLarge.copy(
+                    fontSize = 96.sp,
                     textAlign = TextAlign.Center,
                     color = onSurface
                 ),
