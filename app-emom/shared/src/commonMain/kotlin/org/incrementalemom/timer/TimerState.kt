@@ -1,20 +1,47 @@
 package org.incrementalemom.timer
 
+data class DensityConfig(
+    val startDuration: Int = 60,
+    val endDuration: Int = 30,
+    val decrement: Int = 3
+) {
+    val sessionIntervals: List<Int>
+        get() {
+            if (decrement <= 0) return listOf(startDuration)
+            val intervals = mutableListOf<Int>()
+            var current = startDuration
+            while (current >= endDuration) {
+                intervals.add(current)
+                current -= decrement
+            }
+            return intervals
+        }
+
+    val totalSessions: Int get() = sessionIntervals.size
+
+    companion object {
+        val DEFAULT = DensityConfig()
+    }
+}
+
 sealed interface TimerState {
     data object Idle : TimerState
     data class Starting(val count: Int) : TimerState
     data class Running(
         val totalSecondsRemaining: Long,
         val totalDurationSeconds: Long,
-        val alertStep: Int?
+        val alertStep: Int?,
+        val currentRoundDuration: Int = 60,
+        val roundSecondsRemaining: Long = 0
     ) : TimerState {
         val currentRound: Int
             get() {
                 if (totalSecondsRemaining <= 0) return totalRounds
-                return ((totalDurationSeconds - totalSecondsRemaining) / 60 + 1).toInt()
+                val elapsed = totalDurationSeconds - totalSecondsRemaining
+                return (elapsed / currentRoundDuration + 1).toInt()
             }
         val totalRounds: Int
-            get() = (totalDurationSeconds / 60).toInt()
+            get() = (totalDurationSeconds.toFloat() / currentRoundDuration).toInt().coerceAtLeast(1)
         val displayText: String
             get() = when (alertStep) {
                 0 -> "GO!"
@@ -22,8 +49,8 @@ sealed interface TimerState {
                 2 -> "2"
                 3 -> "3"
                 else -> {
-                    val mins = totalSecondsRemaining / 60
-                    val secs = totalSecondsRemaining % 60
+                    val mins = roundSecondsRemaining / 60
+                    val secs = roundSecondsRemaining % 60
                     "${mins}:${secs.toString().padStart(2, '0')}"
                 }
             }

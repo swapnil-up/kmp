@@ -58,7 +58,7 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
 
     DisposableEffect(page, state, selectedTab) {
         viewModel.backPressHandler.callback = when {
-            selectedTab == AppTab.Stats -> {
+            selectedTab == AppTab.Stats || selectedTab == AppTab.Schedule -> {
                 { selectedTab = AppTab.Timer }
             }
             page == TimerPage.Settings || page == TimerPage.Help -> {
@@ -114,6 +114,13 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                         onSurface = onSurface
                     )
                     TabItem(
+                        selected = selectedTab == AppTab.Schedule,
+                        onClick = { selectedTab = AppTab.Schedule },
+                        icon = { ScheduleIcon(tint = it) },
+                        label = Strings.NAV_SCHEDULE,
+                        onSurface = onSurface
+                    )
+                    TabItem(
                         selected = selectedTab == AppTab.Stats,
                         onClick = { selectedTab = AppTab.Stats },
                         icon = { ListIcon(tint = it) },
@@ -134,6 +141,17 @@ fun TimerScreen(viewModel: FlowTimerViewModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
+            )
+            AppTab.Schedule -> ScheduleScreen(
+                viewModel = viewModel,
+                onStartSession = { index ->
+                    viewModel.startSession(index)
+                    selectedTab = AppTab.Timer
+                },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .safeContentPadding()
             )
             AppTab.Stats -> StatsScreen(
                 viewModel = viewModel,

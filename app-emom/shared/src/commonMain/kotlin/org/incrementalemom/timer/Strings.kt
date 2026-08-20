@@ -79,4 +79,24 @@ object Strings {
 
     fun roundsLabel(current: Int, total: Int) = "$current / $total"
     fun sessionLabel(minutes: Int, rounds: Int) = "${minutes}min · ${rounds} rounds"
+
+    const val NAV_SCHEDULE = "Schedule"
+
+    const val SCHEDULE_TITLE = "Session Schedule"
+    const val SCHEDULE_CREATE = "Create Schedule"
+    const val SCHEDULE_START = "Start"
+    const val SCHEDULE_END = "End"
+    const val SCHEDULE_STEP = "Step"
+    const val SCHEDULE_START_DESC = "Starting interval in seconds"
+    const val SCHEDULE_END_DESC = "Final interval in seconds"
+    const val SCHEDULE_STEP_DESC = "Seconds to reduce per session"
+    const val SCHEDULE_SESSIONS = "sessions"
+    const val SCHEDULE_SESSION_FORMAT = "Session %d"
+    const val SCHEDULE_INTERVAL = "%ds intervals"
+    const val SCHEDULE_REPS = "~%d reps"
+    const val SCHEDULE_CURRENT = "Current"
+    const val SCHEDULE_DONE = "Done"
+    const val SCHEDULE_LOCKED = "Locked"
+    const val SCHEDULE_NO_CONFIG = "No schedule yet — create one to start"
+    const val SCHEDULE_COMPLETED_ALL = "All sessions completed!"
 }

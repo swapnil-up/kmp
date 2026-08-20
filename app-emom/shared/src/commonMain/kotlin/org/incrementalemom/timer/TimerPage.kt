@@ -5,5 +5,5 @@ enum class TimerPage {
 }
 
 enum class AppTab {
-    Timer, Stats
+    Timer, Schedule, Stats
 }

@@ -15,7 +15,8 @@ class SessionRepository(driver: SqlDriver) {
         countInSeconds: Int,
         warnings: Set<Int>,
         soundEnabled: Boolean,
-        hapticEnabled: Boolean
+        hapticEnabled: Boolean,
+        roundDuration: Int = 60
     ) {
         queries.insert(
             start_time = currentTimeMillis(),
@@ -24,7 +25,8 @@ class SessionRepository(driver: SqlDriver) {
             count_in_seconds = countInSeconds.toLong(),
             warnings = warnings.joinToString(","),
             sound_enabled = if (soundEnabled) 1L else 0L,
-            haptic_enabled = if (hapticEnabled) 1L else 0L
+            haptic_enabled = if (hapticEnabled) 1L else 0L,
+            round_duration = roundDuration.toLong()
         )
     }
 

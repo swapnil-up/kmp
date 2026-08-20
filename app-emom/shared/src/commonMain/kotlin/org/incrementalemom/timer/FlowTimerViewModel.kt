@@ -38,7 +38,14 @@ class FlowTimerViewModel(
     var sessions: List<org.incrementalemom.db.EmomSession> by mutableStateOf(emptyList())
         private set
 
+    var scheduleConfig: DensityConfig by mutableStateOf(appPrefs.scheduleConfig)
+        private set
+
+    var currentSessionIndex: Int by mutableStateOf(appPrefs.currentSessionIndex)
+        private set
+
     private var lastRunningRoundCount: Int = 0
+    private var activeSessionIndex: Int = -1
 
     init {
         engine.setDuration(appPrefs.durationMinutes)
@@ -64,6 +71,9 @@ class FlowTimerViewModel(
                 }
                 if (s is TimerState.Finished && lastRunningRoundCount > 0) {
                     saveCurrentSession()
+                    if (activeSessionIndex >= 0) {
+                        advanceSession()
+                    }
                 }
             }
         }
@@ -77,9 +87,20 @@ class FlowTimerViewModel(
             countInSeconds = engine.countInSeconds,
             warnings = engine.activeWarnings,
             soundEnabled = engine.soundEnabled,
-            hapticEnabled = engine.hapticEnabled
+            hapticEnabled = engine.hapticEnabled,
+            roundDuration = engine.roundDuration
         )
         lastRunningRoundCount = 0
+    }
+
+    private fun advanceSession() {
+        val config = scheduleConfig
+        val intervals = config.sessionIntervals
+        if (activeSessionIndex < intervals.lastIndex) {
+            currentSessionIndex = activeSessionIndex + 1
+            appPrefs.currentSessionIndex = currentSessionIndex
+        }
+        activeSessionIndex = -1
     }
 
     fun loadSessions() {
@@ -126,6 +147,28 @@ class FlowTimerViewModel(
     fun toggleKeepScreenOn() {
         keepScreenOn = !keepScreenOn
         appPrefs.keepScreenOn = keepScreenOn
+    }
+
+    fun updateScheduleConfig(config: DensityConfig) {
+        scheduleConfig = config
+        appPrefs.scheduleStart = config.startDuration
+        appPrefs.scheduleEnd = config.endDuration
+        appPrefs.scheduleDecrement = config.decrement
+        if (currentSessionIndex >= config.totalSessions) {
+            currentSessionIndex = 0
+            appPrefs.currentSessionIndex = 0
+        }
+    }
+
+    fun startSession(sessionIndex: Int) {
+        val config = scheduleConfig
+        val intervals = config.sessionIntervals
+        if (sessionIndex !in intervals.indices) return
+
+        activeSessionIndex = sessionIndex
+        engine.setRoundDuration(intervals[sessionIndex])
+        engine.setDuration(appPrefs.durationMinutes)
+        engine.start()
     }
 
     fun start() = engine.start()

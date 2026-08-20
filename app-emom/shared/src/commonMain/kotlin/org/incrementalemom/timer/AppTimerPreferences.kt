@@ -20,6 +20,19 @@ class AppTimerPreferences(private val prefs: Preferences) {
             .toSet()
         set(value) = prefs.putString(WARNINGS, value.joinToString(","))
 
+    var currentSessionIndex by intPref(prefs, CURRENT_SESSION, 0)
+
+    var scheduleStart by intPref(prefs, SCHEDULE_START, 60)
+    var scheduleEnd by intPref(prefs, SCHEDULE_END, 30)
+    var scheduleDecrement by intPref(prefs, SCHEDULE_DECREMENT, 3)
+
+    val scheduleConfig: DensityConfig
+        get() = DensityConfig(
+            startDuration = scheduleStart,
+            endDuration = scheduleEnd,
+            decrement = scheduleDecrement
+        )
+
     private companion object {
         const val DURATION = "duration"
         const val COUNT_IN = "count_in"
@@ -28,5 +41,9 @@ class AppTimerPreferences(private val prefs: Preferences) {
         const val HAPTIC = "haptic_enabled"
         const val KEEP_SCREEN_ON = "keep_screen_on"
         const val THEME = "theme_mode"
+        const val CURRENT_SESSION = "current_session"
+        const val SCHEDULE_START = "schedule_start"
+        const val SCHEDULE_END = "schedule_end"
+        const val SCHEDULE_DECREMENT = "schedule_decrement"
     }
 }

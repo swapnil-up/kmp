@@ -35,3 +35,8 @@ fun SettingsIcon(tint: Color) {
 fun HelpIcon(tint: Color) {
     Icon(painterResource(CoreIcons.Help), contentDescription = null, tint = tint, modifier = IconSize)
 }
+
+@Composable
+fun ScheduleIcon(tint: Color) {
+    Icon(painterResource(CoreIcons.Work), contentDescription = null, tint = tint, modifier = IconSize)
+}

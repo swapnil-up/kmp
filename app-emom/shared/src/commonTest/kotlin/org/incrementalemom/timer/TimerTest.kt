@@ -136,7 +136,8 @@ class TimerStateRunningTest {
         val state = TimerState.Running(
             totalSecondsRemaining = 125,
             totalDurationSeconds = 600,
-            alertStep = null
+            alertStep = null,
+            roundSecondsRemaining = 125
         )
         assertEquals("2:05", state.displayText)
     }
@@ -146,7 +147,8 @@ class TimerStateRunningTest {
         val state = TimerState.Running(
             totalSecondsRemaining = 63,
             totalDurationSeconds = 600,
-            alertStep = null
+            alertStep = null,
+            roundSecondsRemaining = 63
         )
         assertEquals("1:03", state.displayText)
     }
