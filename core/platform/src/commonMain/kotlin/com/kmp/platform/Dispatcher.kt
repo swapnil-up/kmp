@@ -1,4 +1,4 @@
-package com.kmp.data
+package com.kmp.platform
 
 import kotlinx.coroutines.CoroutineDispatcher
 

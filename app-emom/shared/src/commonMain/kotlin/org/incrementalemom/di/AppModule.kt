@@ -1,6 +1,6 @@
 package org.incrementalemom.di
 
-import com.kmp.database.createSqlDriver
+import com.kmp.platform.createSqlDriver
 import com.kmp.preferences.Preferences
 import com.kmp.preferences.createPreferences
 import org.incrementalemom.db.EmomDatabase

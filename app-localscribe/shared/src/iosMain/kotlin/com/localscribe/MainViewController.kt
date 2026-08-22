@@ -1,5 +1,5 @@
 package com.localscribe
 
-import com.kmp.ui.iosMainViewController
+import com.kmp.platform.iosMainViewController
 
 fun MainViewController() = iosMainViewController { App() }

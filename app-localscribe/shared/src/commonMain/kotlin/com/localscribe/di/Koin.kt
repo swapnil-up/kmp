@@ -1,6 +1,6 @@
 package com.localscribe.di
 
-import com.kmp.database.createSqlDriver
+import com.kmp.platform.createSqlDriver
 import com.localscribe.PlatformActions
 import com.localscribe.clock.Clock
 import com.localscribe.clock.SystemClock

@@ -1,4 +1,4 @@
-package com.kmp.di
+package com.kmp.platform
 
 import org.koin.core.module.Module
 

@@ -47,8 +47,7 @@ kotlin {
             implementation(libs.sqldelight.native.driver)
         }
         commonMain.dependencies {
-            api(projects.core.ui)
-            api(projects.core.di)
+            api(projects.core.platform)
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
             api(projects.engines.audioEngine)

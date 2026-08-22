@@ -33,11 +33,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core.platform)
-            api(projects.core.database)
-            api(projects.core.ui)
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
-            api(projects.core.di)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)

@@ -45,11 +45,7 @@ include(":app-StrideZen:shared")
 include(":app-StrideZen:androidApp")
 
 include(":core:platform")
-include(":core:database")
-include(":core:ui")
 include(":core:permissions")
-include(":core:di")
-include(":core:data")
 include(":core:data-preferences")
 include(":core:ui-theme")
 

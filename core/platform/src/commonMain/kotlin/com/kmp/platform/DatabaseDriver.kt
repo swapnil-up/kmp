@@ -1,4 +1,4 @@
-package com.kmp.database
+package com.kmp.platform
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
