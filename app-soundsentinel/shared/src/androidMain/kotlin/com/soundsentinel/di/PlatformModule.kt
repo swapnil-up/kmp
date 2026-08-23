@@ -10,7 +10,7 @@ import com.soundsentinel.db.SoundSentinelDatabase
 import com.soundsentinel.platform.AndroidUiStateProvider
 import com.soundsentinel.platform.AudioClipRepositoryImpl
 import com.soundsentinel.platform.AudioRecorder
-import com.soundsentinel.platform.DatabaseDriverFactory
+import com.kmp.platform.createSqlDriver
 import com.soundsentinel.platform.Exporter
 import com.soundsentinel.platform.RecoveryLogRepositoryImpl
 import com.soundsentinel.platform.SessionRepositoryImpl
@@ -21,8 +21,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val platformModule = module {
-    single { DatabaseDriverFactory(androidContext()) }
-    single { SoundSentinelDatabase(get<DatabaseDriverFactory>().createDriver()) }
+    single { SoundSentinelDatabase(createSqlDriver(SoundSentinelDatabase.Schema, "soundsentinel.db")) }
     single<SessionRepository> { SessionRepositoryImpl(get()) }
     single<AudioClipRepository> { AudioClipRepositoryImpl(get()) }
     single<RecoveryLogRepository> { RecoveryLogRepositoryImpl(get()) }
