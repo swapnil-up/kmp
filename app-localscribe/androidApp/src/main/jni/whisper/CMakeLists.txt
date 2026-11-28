@@ -12,8 +12,14 @@ include(FetchContent)
 
 FetchContent_Declare(
     whispercpp
-    GIT_REPOSITORY https://github.com/ggerganov/whisper.cpp.git
-    GIT_TAG master
+    GIT_REPOSITORY https://github.com/ggml-org/whisper.cpp.git
+    # Pin to a release tag rather than `master`. The upstream `master` branch
+    # gains new translation units over time — v1.9.6 added the ANEForge
+    # encoder backend, which broke this build with undefined
+    # `whisper_aneforge_*` symbols — so tracking a moving branch means the
+    # build can break at any time without a commit here.
+    GIT_TAG v1.9.6
+    GIT_SHALLOW TRUE
 )
 FetchContent_GetProperties(whispercpp)
 if(NOT whispercpp_POPULATED)
@@ -40,6 +46,11 @@ FetchContent_MakeAvailable(ggml)
 add_library(whisper SHARED
     jni.c
     ${WHISPER_SRC_DIR}/src/whisper.cpp
+    # The ANEForge encoder backend. `src/whisper.cpp` calls
+    # `whisper_aneforge_init/free/encode` unconditionally, so this translation
+    # unit must be compiled in or the link fails with undefined symbols.
+    # On non-Apple platforms it compiles to no-op stubs.
+    ${WHISPER_SRC_DIR}/src/aneforge/whisper-aneforge.cpp
 )
 
 target_include_directories(whisper PRIVATE
