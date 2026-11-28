@@ -2,6 +2,18 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("kmp.shared.convention")
+    alias(libs.plugins.sqldelight)
+}
+
+// Grep is an Android-only app. Its search providers read the Android contacts
+// table and the package manager, and its actions dispatch Android intents and
+// use the Android clipboard. There is no iOS implementation of those, and no
+// iOS host app.
+//
+// The iOS targets are disabled rather than left half-implemented: a module
+// that cannot compile for iOS should not advertise the target.
+kmpConventionExtension {
+    enableIosTargets.set(false)
 }
 
 kotlin {
@@ -15,14 +27,8 @@ kotlin {
         androidResources {
             enable = true
         }
-    }
-
-    listOf(
-        iosArm64(),
-        iosSimulatorArm64()
-    ).forEach { iosTarget ->
-        iosTarget.binaries.framework {
-            baseName = "GrepShared"
+        withHostTest {
+            isIncludeAndroidResources = true
         }
     }
 
@@ -48,6 +54,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

@@ -31,10 +31,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 @Composable
 fun HomeScreen(
@@ -88,10 +88,16 @@ fun HomeScreen(
     }
 }
 
-private fun buildDateString(dt: LocalDateTime): String {
+/**
+ * Formats a local date-time as `Day, Mon DD` — for example `Mon, Jul 8`.
+ *
+ * `DayOfWeek` follows ISO-8601 ordering (Monday first), which matches the
+ * `dayOfWeek` lookup table below.
+ */
+internal fun buildDateString(dt: LocalDateTime): String {
     val dayOfWeek = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
     val month = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
-    val dow = dayOfWeek[(dt.dayOfWeek.value - 1).coerceIn(0, 6)]
+    val dow = dayOfWeek[dt.dayOfWeek.ordinal.coerceIn(0, 6)]
     val mon = month[(dt.monthNumber - 1).coerceIn(0, 11)]
     return "$dow, $mon ${dt.dayOfMonth}"
 }

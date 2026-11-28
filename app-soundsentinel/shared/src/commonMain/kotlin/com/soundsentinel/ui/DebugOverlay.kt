@@ -80,10 +80,29 @@ private fun RowScope.DebugLabel(label: String, value: Float) {
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
         )
         Text(
-            text = "%.4f".format(value),
+            text = formatFixed4(value),
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/**
+ * Formats a value with four decimal places.
+ *
+ * `String.format` is a JVM-only API and is unavailable in Kotlin/Native
+ * common code, so the rounding is done explicitly.
+ */
+private fun formatFixed4(value: Float): String {
+    // Round to four decimal places first, then split into whole and fraction
+    // parts. `trunc` does not exist in the common stdlib, so the whole part is
+    // taken by truncation toward zero via `toLong`.
+    val scaled = kotlin.math.round(value * 10_000f)
+    val negative = scaled < 0f
+    val absolute = kotlin.math.abs(scaled)
+    val whole = (absolute / 10_000f).toLong()
+    val fraction = (absolute - whole * 10_000f).toLong()
+    val sign = if (negative) "-" else ""
+    return "$sign$whole.${fraction.toString().padStart(4, '0')}"
 }

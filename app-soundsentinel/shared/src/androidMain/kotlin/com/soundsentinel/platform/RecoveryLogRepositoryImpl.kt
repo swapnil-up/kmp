@@ -5,7 +5,7 @@ import com.soundsentinel.data.repository.RecoveryLogRepository
 import com.soundsentinel.db.SoundSentinelDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid

@@ -1,10 +1,12 @@
 package com.kmp.grep.search.providers
 
-import android.util.Log
 import com.kmp.grep.search.ResultType
 import com.kmp.grep.search.SearchAction
 import com.kmp.grep.search.SearchProvider
 import com.kmp.grep.search.SearchResult
+import com.kmp.platform.Log
+import kotlin.math.pow
+import kotlin.math.round
 
 class CalculatorProvider : SearchProvider {
 
@@ -17,7 +19,7 @@ class CalculatorProvider : SearchProvider {
             val formatted = if (result == result.toLong().toDouble()) {
                 result.toLong().toString()
             } else {
-                val rounded = Math.round(result * 1_000_000.0) / 1_000_000.0
+                val rounded = round(result * 1_000_000.0) / 1_000_000.0
                 if (rounded == rounded.toLong().toDouble()) {
                     rounded.toLong().toString()
                 } else {
@@ -114,7 +116,7 @@ class CalculatorProvider : SearchProvider {
         val (base, curPos) = parseUnary(tokens, pos)
         if (curPos < tokens.size && tokens[curPos] == "^") {
             val (exp, nextPos) = parseUnary(tokens, curPos + 1)
-            return Math.pow(base, exp) to nextPos
+            return base.pow(exp) to nextPos
         }
         return base to curPos
     }

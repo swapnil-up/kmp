@@ -14,7 +14,7 @@ import com.soundsentinel.platform.WavFileWriter
 import java.io.File
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlinx.datetime.Instant
 import kotlin.uuid.Uuid
 

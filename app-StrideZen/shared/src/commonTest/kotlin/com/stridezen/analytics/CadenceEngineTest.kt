@@ -134,6 +134,43 @@ class CadenceEngineTest {
 
         assertTrue(spm < 60f, "Pure noise without step pattern should yield low SPM, got $spm")
     }
+
+    @Test
+    fun `a stationary device does not report a running cadence`() {
+        // Sensor noise on a device lying still produces bandpass crossings at
+        // irregular intervals. Those crossings must not be promoted to steps.
+        val engine = CadenceEngine()
+        val rng = SimpleRng(7)
+        val samples = List(1000) { i ->
+            val noise = (rng.next() - 0.5f) * 6f
+            AccelerometerSample(noise, noise * 0.5f, 9.81f + noise, i * 20L)
+        }
+
+        val spm = samples.fold(0f) { _, sample ->
+            engine.processSample(sample.x, sample.y, sample.z, sample.timestampMs)
+        }
+
+        assertTrue(spm < 30f, "A stationary device should report near-zero SPM, got $spm")
+    }
+
+    @Test
+    fun `measures cadence accurately across a range of speeds`() {
+        listOf(120f, 155f, 180f).forEach { target ->
+            val engine = CadenceEngine()
+            val samples = generateSteps(spm = target, durationSec = 10f)
+
+            val spm = samples.fold(0f) { _, sample ->
+                engine.processSample(sample.x, sample.y, sample.z, sample.timestampMs)
+            }
+
+            // Within 10% of the target.
+            val tolerance = target * 0.1f
+            assertTrue(
+                kotlin.math.abs(spm - target) <= tolerance,
+                "Expected ~${target} SPM, got $spm",
+            )
+        }
+    }
 }
 
 class SimpleRng(private var seed: Int) {

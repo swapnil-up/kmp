@@ -240,20 +240,20 @@ private fun SessionRow(
             .clickable(enabled = status == SessionStatus.CURRENT) { onClick() }
             .padding(horizontal = Dims.md, vertical = Dims.sm + 2.dp)
             .semantics {
-                contentDescription = "${Strings.SCHEDULE_SESSION_FORMAT.format(index + 1)}, ${interval}s intervals"
+                contentDescription = "${Strings.SCHEDULE_SESSION_PREFIX}${index + 1}, ${interval}s intervals"
             },
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
             Text(
-                text = Strings.SCHEDULE_SESSION_FORMAT.format(index + 1),
+                text = "${Strings.SCHEDULE_SESSION_PREFIX}${index + 1}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (status == SessionStatus.CURRENT) FontWeight.Bold else FontWeight.Normal,
                 color = textColor
             )
             Text(
-                text = Strings.SCHEDULE_INTERVAL.format(interval),
+                text = "${interval}${Strings.SCHEDULE_INTERVAL_SUFFIX}",
                 style = MaterialTheme.typography.labelSmall,
                 color = textColor.copy(alpha = 0.6f)
             )
@@ -261,7 +261,7 @@ private fun SessionRow(
 
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = Strings.SCHEDULE_REPS.format(reps),
+                text = "${Strings.SCHEDULE_REPS_PREFIX}${reps}${Strings.SCHEDULE_REPS_SUFFIX}",
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.SemiBold,
                 color = textColor

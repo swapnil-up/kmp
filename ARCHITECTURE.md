@@ -159,6 +159,30 @@ Platform-specific implementations use the `expect`/`actual` pattern:
 - `core:permissions`: Record-audio permission composable
 - `core:data-preferences`: typed preferences over `multiplatform-settings`
 
+### Shared Code Cannot Use JVM APIs
+
+`commonMain` code compiles for both Android and iOS, so it may not reference
+`java.*` or `android.*`. Two things follow from that:
+
+- **Logging** goes through `core:platform`'s `Log` facade, not
+  `android.util.Log`. The Android implementation swallows failures so the
+  stubbed `Log` in local unit tests cannot break a test run.
+- **Formatting** uses string interpolation rather than `String.format`, and
+  `kotlin.math` rather than `java.lang.Math`.
+
+The iOS compilation is covered by CI (`compileKotlinIosArm64` and
+`compileKotlinIosSimulatorArm64` for every shared module). A module that
+cannot compile for iOS should not advertise the target — see the
+`enableIosTargets` option on the `kmp.shared.convention` plugin, which the
+Android-only `app-grep` uses.
+
+### Dependency Version Alignment
+
+`compose.material3` pulls in a newer `kotlinx-datetime` than the version
+declared in the catalog, so Gradle upgrades it. kotlinx-datetime 0.7 removed
+`kotlinx.datetime.Clock`; the stdlib's `kotlin.time.Clock` replaces it and is
+version-independent. Keep the catalog on 0.7.1 and use `kotlin.time.Clock`.
+
 ### Shared Module Coordinates
 
 Core modules are published under explicit coordinates so private repositories can

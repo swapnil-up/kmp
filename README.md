@@ -30,7 +30,7 @@ host-side test suites.
 | **StrideZen** | Cadence-aware running tracker with haptic biofeedback and GPX export | Android, iOS |
 | **LocalScribe** | On-device voice transcription using Whisper via JNI | Android, iOS |
 | **SoundSentinel** | Audio monitoring with signal analysis, trigger detection, and WAV recovery | Android, iOS |
-| **Grep** | Lightweight launcher with contact, app, calculator, and web search | Android, iOS |
+| **Grep** | Lightweight launcher with contact, app, calculator, and web search | Android |
 
 ## Quick Start
 
