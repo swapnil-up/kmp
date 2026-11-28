@@ -1,27 +1,54 @@
-*.iml
-.kotlin
-.gradle
-**/build/
-xcuserdata
+# Logs
+*.log
+
+# Gradle
+.gradle/
+.kotlin/
+build/
 !src/**/build/
 local.properties
-.idea
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
 .DS_Store
-captures
-.externalNativeBuild
-.cxx
+
+# Android
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Xcode
+xcuserdata/
 *.xcodeproj/*
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
+*.xcworkspace/xcuserdata/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Node (frontend tooling)
 node_modules/
 
+# Agent scratch
 llm/
 
 # ---------------------------------------------------------------------------
 # Signing material — NEVER commit
+#
+# A committed keystore is the upload key for a published app: anyone with it
+# can sign an update to the Play Store listing. Keep these out of git.
 # ---------------------------------------------------------------------------
 **/keystore.properties
 *.keystore
@@ -43,7 +70,6 @@ secrets.local.properties
 .env
 .env.*
 !.env.example
-*.pem
 **/credentials.json
 **/service-account*.json
 **/google-services.json
@@ -65,8 +91,4 @@ secrets.local.properties
 # ---------------------------------------------------------------------------
 # Local / IDE scratch
 # ---------------------------------------------------------------------------
-*.log
 *.hprof
-*.iml
-.idea/
-.DS_Store

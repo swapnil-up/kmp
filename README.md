@@ -6,6 +6,7 @@ A Kotlin Multiplatform monorepo: shared modules, a scaffolding template, and
 five production-shaped apps for Android and iOS.
 
 [![License](https://img.shields.io/github/license/swapnil-up/kmp?style=for-the-badge)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/swapnil-up/kmp/ci.yml?branch=main&style=for-the-badge)](https://github.com/swapnil-up/kmp/actions/workflows/ci.yml)
 [![Kotlin](https://img.shields.io/badge/kotlin-2.4.0-blueviolet?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org)
 [![Compose](https://img.shields.io/badge/Compose_Multiplatform-1.11.1-4285F4?style=for-the-badge&logo=jetbrains&logoColor=white)](https://www.jetbrains.com/compose-multiplatform/)
 [![Stars](https://img.shields.io/github/stars/swapnil-up/kmp?style=for-the-badge)](https://github.com/swapnil-up/kmp/stargazers)
@@ -116,6 +117,10 @@ add a module, how to wire cross-cutting changes, and where the tests live.
 Host-side tests (`testAndroidHostTest`) are the fast feedback loop and run on
 the JVM without a device.
 
+CI runs the shared-module tests, the per-app tests, a debug build of every
+app, and a release build with no signing credentials — the same path a
+contributor's clone takes.
+
 > **Gotcha:** ViewModel tests hang with `StandardTestDispatcher` plus
 > `runTest`. `viewModelScope` uses `Dispatchers.Main`, and some ViewModels run
 > infinite coroutines. If `Dispatchers.setMain` creates a separate
@@ -132,7 +137,6 @@ the JVM without a device.
 | [`TRADEMARKS.md`](TRADEMARKS.md) | Which names and artwork are *not* covered by the license |
 | [`AGENTS.md`](AGENTS.md) | Conventions for AI coding agents working in this repo |
 | [`scripts/scaffold-app.py`](scripts/scaffold-app.py) | Generate a new app from the template |
-
 Per-app documentation lives alongside each app — `CONTEXT.md`, `AGENTS.md`,
 `PLAN.md`, and `STORE_LISTING.md` where applicable.
 

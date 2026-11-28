@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/libs.versions.toml') }}
+          restore-keys: ${{ runner.os }}-gradle-
+
+      - name: Test shared core modules
+        run: ./gradlew :core:platform:testAndroidHostTest :core:ui-theme:testAndroidHostTest --stacktrace
+
+      - name: Test app shared modules
+        run: >
+          ./gradlew
+          :app-emom:shared:testAndroidHostTest
+          :app-localscribe:shared:testAndroidHostTest
+          :app-soundsentinel:shared:testAndroidHostTest
+          :app-StrideZen:shared:testAndroidHostTest
+          :app-grep:shared:testAndroidHostTest
+          --stacktrace
+
+      - name: Build Android apps
+        run: >
+          ./gradlew
+          :app-emom:androidApp:assembleDebug
+          :app-localscribe:androidApp:assembleDebug
+          :app-soundsentinel:androidApp:assembleDebug
+          :app-StrideZen:androidApp:assembleDebug
+          :app-grep:androidApp:assembleDebug
+          --stacktrace
+
+      - name: Verify release builds work without signing credentials
+        run: ./gradlew :app-emom:androidApp:assembleRelease --stacktrace
