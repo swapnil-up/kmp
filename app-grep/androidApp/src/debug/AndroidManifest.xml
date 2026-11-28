@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Debug-only broadcast receiver used to exercise the search engine from
+        adb during development:
+
+            adb shell am broadcast -a com.kmp.grep.TEST_RUN_ALL
+
+        This lives in the debug source set only, so it is never present in a
+        release build. Do not move it to src/main — an exported receiver is
+        reachable by any app on the device.
+    -->
+    <application>
+        <receiver
+            android:name=".TestBroadcastReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.kmp.grep.TEST_SEARCH" />
+                <action android:name="com.kmp.grep.TEST_RUN_ALL" />
+                <action android:name="com.kmp.grep.TEST_WEB_ACTION" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>

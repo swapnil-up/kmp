@@ -23,4 +23,6 @@ This app does not use any third-party analytics, crash reporting, or advertising
 
 ## Contact
 
-For questions: [your-email@example.com]
+For questions: use the GitHub issue tracker at
+<https://github.com/swapnil-up/kmp/issues> or the contact address listed on the
+Google Play listing.

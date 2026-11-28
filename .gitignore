@@ -14,9 +14,59 @@ captures
 !*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
-!.xcworkspace/contents.xcworkspacedata
+!*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
 
 llm/
+
+# ---------------------------------------------------------------------------
+# Signing material — NEVER commit
+# ---------------------------------------------------------------------------
 **/keystore.properties
+*.keystore
+*.jks
+*.keystore.bak
+*.p12
+*.pfx
+*.pem
+*.der
+
+# ---------------------------------------------------------------------------
+# Secrets and credentials — NEVER commit
+# ---------------------------------------------------------------------------
+**/secrets.properties
+**/secrets.local.properties
+**/secret.properties
+secrets.properties
+secrets.local.properties
+.env
+.env.*
+!.env.example
+*.pem
+**/credentials.json
+**/service-account*.json
+**/google-services.json
+**/firebase-service-account*.json
+
+# ---------------------------------------------------------------------------
+# Monetization identifiers — NEVER commit
+#
+# AdMob app IDs and ad unit IDs are tied to your AdMob account. Committing them
+# lets third parties build variants that drive impressions to your account and
+# risk an invalid-traffic suspension that affects every app on the account.
+#
+# Supply production values via local.properties or CI secrets; the build falls
+# back to Google's public test IDs when absent.
+# ---------------------------------------------------------------------------
+**/admob.properties
+**/monetization.properties
+
+# ---------------------------------------------------------------------------
+# Local / IDE scratch
+# ---------------------------------------------------------------------------
+*.log
+*.hprof
+*.iml
+.idea/
+.DS_Store

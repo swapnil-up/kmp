@@ -7,6 +7,11 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
+// Release signing is optional. Contributors and CI clones without credentials get
+// an unsigned release build; only the maintainer's local checkout (which has
+// app-emom/androidApp/keystore.properties, gitignored) produces a signed APK.
+//
+// See docs/BUILDING.md for how to generate a keystore and wire up signing.
 val keystorePropsFile = project.rootProject.file("app-emom/androidApp/keystore.properties")
 val signingReady = keystorePropsFile.exists()
 
@@ -58,6 +63,9 @@ android {
 
     buildTypes {
         getByName("release") {
+            // Without keystore.properties this stays unsigned rather than failing
+            // configuration, so `./gradlew :app-emom:androidApp:assembleRelease`
+            // still works for anyone who clones the repo.
             if (signingReady) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(

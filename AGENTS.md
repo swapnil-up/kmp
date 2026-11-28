@@ -8,11 +8,32 @@ change patterns.
 ## Quick reference
 
 - **Apps**: `app-*/shared/` (KMP lib) + `app-*/androidApp/` (Android shell) + `app-*/iosApp/`
-- **Core**: `core/*` — shared KMP libraries (platform, database, di, theme, etc.)
+- **Core**: `core/*` — shared KMP libraries (platform, permissions, data-preferences, ui-theme)
 - **Engines**: `engines/*` — standalone engines used by apps
 - **Build plugin**: `build-logic/` — `kmp.shared.convention` handles boilerplate
 - **Versions**: `gradle/libs.versions.toml` — single source of truth
 - **Template**: `template/` — blueprint for new apps
+- **Docs**: `docs/BUILDING.md`, `docs/PRIVATE_APPS.md`, `TRADEMARKS.md`
+
+## Repository scope
+
+This repo is the **public** half of the project. Commercial apps with
+professional-liability value (currently WirePro) live in the separate private
+`kmp-private` repository, which consumes this one as a Gradle composite build.
+
+Do not add commercial app source back into this repo. If a shared module needs
+to change for a private app, change it here — the private repo picks it up
+automatically. See `docs/PRIVATE_APPS.md`.
+
+## Secrets and signing
+
+Never commit signing keys, credentials, or monetization identifiers.
+
+- `release.keystore`, `*.jks`, `keystore.properties` — gitignored, must stay that way
+- Production AdMob IDs — inject via `gradleProperty` with Google's public test
+  IDs as the default. See `docs/BUILDING.md`.
+- Release signing is optional: without `keystore.properties`, `assembleRelease`
+  still succeeds and produces an unsigned APK.
 
 ## Adding a new app
 

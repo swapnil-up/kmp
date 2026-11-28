@@ -1,12 +1,25 @@
 # KMP Monorepo Architecture
 
+## Repository Scope
+
+This repository is the public, open-source half of the project. It contains the
+shared modules, the scaffolding template, and the apps published under the
+Apache License 2.0.
+
+Commercial apps with professional-liability value — currently **WirePro** — live
+in the separate private `kmp-private` repository. That repo consumes this one as
+a Gradle composite build, so shared-module changes here reach it immediately.
+See [`docs/PRIVATE_APPS.md`](docs/PRIVATE_APPS.md) for the wiring.
+
+**Rule:** do not add commercial app source back into this repository.
+
 ## Core Principles
 
 ### 1. Shared Core, Independent Apps
 
 ```
 kmp/
-├── core/          -- shared KMP libraries (platform, database, ui, permissions, di, data, preferences, theme)
+├── core/          -- shared KMP libraries (platform, permissions, data-preferences, ui-theme)
 ├── engines/       -- standalone engines used by one or more apps
 ├── app-*/         -- individual apps (each is a directory with shared/ + androidApp/ + iosApp/)
 ├── template/      -- blueprint for scaffolding new apps
@@ -136,18 +149,38 @@ Apps never import from other apps. Core modules never depend on apps.
 
 ### Fine-Grained Core Modules
 
-Core modules are small and focused: `platform`, `database`, `ui`, `permissions`, `di`, `data`,
-`data-preferences`, `ui-theme`. Apps only pull in what they need. If a core module grows too large,
-split it.
+Core modules are small and focused: `platform`, `permissions`, `data-preferences`, `ui-theme`. Apps only
+pull in what they need. If a core module grows too large, split it.
 
 ### expect/actual per Platform Concern
 
 Platform-specific implementations use the `expect`/`actual` pattern:
-- `core:platform`: `currentTimeMillis()`, `getPlatform()`
-- `core:database`: SQLDelight `SqlDriver` factory
-- `core:di`: Koin `initKoin()`
-- `core:data`: `IoDispatcher`
+- `core:platform`: `currentTimeMillis()`, `getPlatform()`, `Clock`, `Dispatcher`, `KoinInit`
 - `core:permissions`: Record-audio permission composable
+- `core:data-preferences`: typed preferences over `multiplatform-settings`
+
+### Shared Module Coordinates
+
+Core modules are published under explicit coordinates so private repositories can
+depend on them across a composite-build boundary:
+
+| Module | Coordinate |
+|---|---|
+| `core/platform` | `com.kmp.core:platform` |
+| `core/permissions` | `com.kmp.core:permissions` |
+| `core/data-preferences` | `com.kmp.core:data-preferences` |
+| `core/ui-theme` | `com.kmp.core:ui-theme` |
+| `engines/audio-engine` | `com.kmp.engine:audio-engine` |
+
+These are assigned in `settings.gradle.kts` via `gradle.beforeProject`, because
+Gradle resolves group/name/version while evaluating settings.
+
+> **Caution:** do not assign a group to *all* projects. Compose Multiplatform derives
+> its generated-resources package from the project group as well as the root project
+> name, so a blanket group assignment would rewrite packages like
+> `kmp.app_emom.shared.generated.resources` into
+> `com.kmp.app_emom.shared.generated.resources` and break every `CoreIcons` import.
+> Only the shared modules get a group; app modules keep the default.
 
 ### Each App Owns Its Database
 
@@ -165,7 +198,7 @@ This is how agents know what to do when working on a specific app. Keep them upd
 
 ## CI / Automation Opportunities
 
-Current state: no CI pipelines defined. As the repo grows to 20-30 apps, consider:
+Current state: no CI pipelines defined. As the repo grows, consider:
 
 1. **Selective builds**: Build only changed apps and their dependencies
    ```bash
@@ -179,6 +212,10 @@ Current state: no CI pipelines defined. As the repo grows to 20-30 apps, conside
 
 4. **App health check**: A script that verifies every registered app in `settings.gradle.kts`
    has all required directories and build files
+
+5. **Secret scanning**: Enable GitHub secret scanning and push protection. The
+   `.gitignore` already excludes signing material and credential files, but
+   scanning catches what the ignore rules miss.
 
 ## Testing
 
@@ -201,6 +238,8 @@ Keep core modules tested in isolation. Each `core/*` module should have its own 
 
 - **Gradle build cache** is already enabled in `gradle.properties` — it reduces rebuild time.
 - **Configuration cache** is enabled — speeds up subsequent Gradle invocations.
-- **Composite builds**: If `build-logic` grows complex, extract it into a separate repo with
-  published artifacts.
+- **Composite builds**: `build-logic` is already consumed via `includeBuild`. If it grows complex,
+  extract it into a separate repo with published artifacts.
 - **Gradle's `--rerun-tasks`** to force a clean rebuild when things get weird.
+- **Publishing shared modules**: if the private repos grow beyond a couple, consider publishing
+  `com.kmp.core:*` to a Maven repository so consumers can pin versions instead of tracking a checkout.
