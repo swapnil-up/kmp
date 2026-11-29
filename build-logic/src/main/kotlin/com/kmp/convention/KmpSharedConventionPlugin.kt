@@ -27,10 +27,26 @@ class KmpSharedConventionPlugin : Plugin<Project> {
             .orElse(target.providers.gradleProperty("kmp.enableIosTargets").map(String::toBoolean))
             .orElse(true)
 
-        target.extensions.configure<KotlinMultiplatformExtension> {
-            if (enableIos.get()) {
-                iosArm64()
-                iosSimulatorArm64()
+        // The iOS targets are added after the module's build script has run.
+        //
+        // The module's build script says whether it wants them with
+        //
+        //     kmpConventionExtension { enableIosTargets.set(false) }
+        //
+        // which happens while the script is being evaluated. Reading the
+        // setting any earlier — during `apply`, say — would see the default
+        // rather than what the module asked for, and every module would end
+        // up with iOS targets whether it wanted them or not.
+        //
+        // Adding a target is only allowed before the Kotlin extension is
+        // finalised, which is why this is done in `afterEvaluate` rather than
+        // on a task or at configuration time.
+        target.afterEvaluate {
+            target.extensions.configure<KotlinMultiplatformExtension> {
+                if (enableIos.get()) {
+                    iosArm64()
+                    iosSimulatorArm64()
+                }
             }
         }
     }

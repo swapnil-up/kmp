@@ -41,7 +41,10 @@ addressed across the build boundary:
 | `core/permissions` | `com.kmp.core:permissions` |
 | `core/data-preferences` | `com.kmp.core:data-preferences` |
 | `core/ui-theme` | `com.kmp.core:ui-theme` |
+| `core/model-store` | `com.kmp.core:model-store` |
+| `core/support-link` | `com.kmp.core:support-link` |
 | `engines/audio-engine` | `com.kmp.engine:audio-engine` |
+| `engines/game-engine` | `com.kmp.engine:game-engine` |
 
 and consumed like any other dependency:
 

@@ -83,6 +83,8 @@ include(":app-StrideZen:shared")
 include(":app-StrideZen:androidApp")
 include(":app-grep:shared")
 include(":app-grep:androidApp")
+include(":app-game-demo:shared")
+include(":app-game-demo:androidApp")
 
 include(":core:platform")
 include(":core:permissions")
@@ -92,6 +94,7 @@ include(":core:model-store")
 include(":core:support-link")
 
 include(":engines:audio-engine")
+include(":engines:game-engine")
 
 // ---------------------------------------------------------------------------
 // Published coordinates for the shared modules
@@ -133,6 +136,7 @@ gradle.beforeProject {
     when {
         path in sharedCoreModules -> group = "com.kmp.core"
         path == ":engines:audio-engine" -> group = "com.kmp.engine"
+        path == ":engines:game-engine" -> group = "com.kmp.engine"
         // Everything else keeps the default group so Compose resource packages
         // stay rooted at the project name (e.g. `kmp.app_emom.shared...`).
     }

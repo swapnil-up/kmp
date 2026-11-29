@@ -45,6 +45,7 @@ jobs:
           :core:model-store:testAndroidHostTest
           :core:support-link:testAndroidHostTest
           :engines:audio-engine:testAndroidHostTest
+          :engines:game-engine:testAndroidHostTest
           --stacktrace
 
       - name: Test app shared modules
@@ -55,6 +56,7 @@ jobs:
           :app-soundsentinel:shared:testAndroidHostTest
           :app-StrideZen:shared:testAndroidHostTest
           :app-grep:shared:testAndroidHostTest
+          :app-game-demo:shared:testAndroidHostTest
           --stacktrace
 
       - name: Build Android apps
@@ -65,6 +67,7 @@ jobs:
           :app-soundsentinel:androidApp:assembleDebug
           :app-StrideZen:androidApp:assembleDebug
           :app-grep:androidApp:assembleDebug
+          :app-game-demo:androidApp:assembleDebug
           --stacktrace
 
       - name: Verify release builds work without signing credentials
@@ -279,13 +282,23 @@ jobs:
           :app-StrideZen:shared:compileKotlinIosSimulatorArm64
           --stacktrace
 
-      # The Grep app is Android-only — its search providers and action
-      # dispatch are platform-specific. Its iOS targets are disabled rather
-      # than left half-implemented.
-      - name: Verify the Android-only app has no iOS targets
+      # The Grep app and the game demo are Android-only — Grep's search
+      # providers and action dispatch are platform-specific, and the demo
+      # has no iOS host app. Their iOS targets are disabled rather than left
+      # half-implemented.
+      #
+      # The task list is checked rather than a dry run of the compile task.
+      # A dry run prints the task without the `Task ` prefix that the check
+      # used to look for, so the check passed whether or not the target
+      # existed.
+      - name: Verify the Android-only modules have no iOS targets
         run: |
-          if ./gradlew :app-grep:shared:compileKotlinIosArm64 --dry-run 2>&1 \
-             | grep -qE "Task ':app-grep:shared:compileKotlinIosArm64'"; then
-            echo "::error::app-grep should not have iOS targets"
-            exit 1
-          fi
+          set -euo pipefail
+          for module in app-grep:shared app-game-demo:shared; do
+            tasks=$(./gradlew ":$module:tasks" --all --console=plain 2>&1)
+            if printf '%s\n' "$tasks" | grep -qE "^compileKotlinIos(Arm64|SimulatorArm64) "; then
+              echo "::error::$module should not have iOS targets"
+              exit 1
+            fi
+            echo "$module has no iOS targets"
+          done
