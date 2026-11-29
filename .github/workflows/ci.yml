@@ -43,6 +43,7 @@ jobs:
           :core:ui-theme:testAndroidHostTest
           :core:data-preferences:testAndroidHostTest
           :core:model-store:testAndroidHostTest
+          :core:support-link:testAndroidHostTest
           :engines:audio-engine:testAndroidHostTest
           --stacktrace
 
@@ -76,9 +77,25 @@ jobs:
         run: |
           set -euo pipefail
           so=$(find app-localscribe/androidApp/build -name "libwhisper.so" \
-                 -path "*arm64-v8a*" | head -1)
+                 -path "*arm64-v8a*" -path "*stripped_native_libs*" | head -1)
           if [ -z "$so" ]; then
             echo "::error::libwhisper.so was not built"
+            exit 1
+          fi
+
+          # The same library before the symbols were stripped.
+          #
+          # The stripped library is what ships in the APK, and it carries only
+          # the dynamic symbol table: the static one is removed to make the
+          # file smaller. The symbols that are *exported* — the JNI entry
+          # points — are in the dynamic table, so they are checked there.
+          # The symbols that are merely *linked in* — the whisper
+          # implementation — are internal, and only the unstripped library
+          # still has them.
+          unstripped=$(find app-localscribe/androidApp/build -name "libwhisper.so" \
+                         -path "*arm64-v8a*" -path "*merged_native_libs*" | head -1)
+          if [ -z "$unstripped" ]; then
+            echo "::error::the unstripped libwhisper.so was not built"
             exit 1
           fi
 
@@ -95,8 +112,8 @@ jobs:
             echo "::error::could not read the dynamic symbol table of $so"
             exit 1
           fi
-          if ! all=$(nm "$so"); then
-            echo "::error::could not read the symbol table of $so"
+          if ! all=$(nm "$unstripped"); then
+            echo "::error::could not read the symbol table of $unstripped"
             exit 1
           fi
           if ! undefined=$(nm -D --undefined-only "$so"); then
@@ -243,6 +260,8 @@ jobs:
           :core:platform:compileKotlinIosSimulatorArm64
           :core:model-store:compileKotlinIosArm64
           :core:model-store:compileKotlinIosSimulatorArm64
+          :core:support-link:compileKotlinIosArm64
+          :core:support-link:compileKotlinIosSimulatorArm64
           :engines:audio-engine:compileKotlinIosArm64
           :engines:audio-engine:compileKotlinIosSimulatorArm64
           --stacktrace

@@ -44,6 +44,7 @@ kotlin {
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
             api(projects.core.modelStore)
+            implementation(projects.core.supportLink)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

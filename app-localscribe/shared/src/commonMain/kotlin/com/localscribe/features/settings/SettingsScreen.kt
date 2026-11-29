@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.kmp.support.SupportLinkCard
 import com.kmp.theme.NeoButton
 import com.kmp.theme.NeoCard
 import com.localscribe.theme.ThemeMode
@@ -227,6 +228,13 @@ fun SettingsScreen(
                 )
             }
         }
+
+        Spacer(Modifier.height(16.dp))
+
+        SupportLinkCard(
+            message = "LocalScribe is free and open source. "
+                + "If it is useful to you, supporting development keeps it that way.",
+        )
 
         Spacer(Modifier.height(32.dp))
     }

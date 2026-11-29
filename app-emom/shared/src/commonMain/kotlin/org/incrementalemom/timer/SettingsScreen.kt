@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.kmp.support.SupportLinkCard
 import com.kmp.theme.NeoDims
 import com.kmp.theme.NeoSectionHeader
 import org.incrementalemom.theme.Dims
@@ -242,6 +243,17 @@ fun SettingsScreen(
                     }
                 }
             }
+
+            Spacer(Modifier.height(Dims.xl))
+
+            Spacer(Modifier.height(Dims.md))
+            HorizontalDivider(color = onSurface.copy(alpha = 0.08f))
+            Spacer(Modifier.height(Dims.md))
+
+            SupportLinkCard(
+                message = "EMOM is free and open source. "
+                    + "If it is useful to you, supporting development keeps it that way.",
+            )
 
             Spacer(Modifier.height(Dims.xl))
         }

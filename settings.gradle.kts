@@ -89,6 +89,7 @@ include(":core:permissions")
 include(":core:data-preferences")
 include(":core:ui-theme")
 include(":core:model-store")
+include(":core:support-link")
 
 include(":engines:audio-engine")
 
@@ -123,6 +124,7 @@ val sharedCoreModules = setOf(
     ":core:data-preferences",
     ":core:ui-theme",
     ":core:model-store",
+    ":core:support-link",
 )
 
 gradle.beforeProject {

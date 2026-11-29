@@ -50,6 +50,7 @@ kotlin {
             api(projects.core.platform)
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
+            implementation(projects.core.supportLink)
             api(projects.engines.audioEngine)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)

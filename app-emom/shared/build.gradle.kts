@@ -35,6 +35,7 @@ kotlin {
             api(projects.core.platform)
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
+            implementation(projects.core.supportLink)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)

@@ -43,6 +43,7 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             api(projects.core.platform)
             api(projects.core.uiTheme)
+            implementation(projects.core.supportLink)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

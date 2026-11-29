@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import com.kmp.support.SupportLinkCard
 import com.kmp.theme.CoreIcons
 import org.jetbrains.compose.resources.painterResource
 import androidx.compose.material3.SliderDefaults
@@ -248,6 +249,15 @@ fun SettingsScreen(
                 )
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+
+        SupportLinkCard(
+            message = "SoundSentinel is free and open source. "
+                + "If it is useful to you, supporting development keeps it that way.",
+        )
+
+        Spacer(Modifier.height(24.dp))
     }
 }
 

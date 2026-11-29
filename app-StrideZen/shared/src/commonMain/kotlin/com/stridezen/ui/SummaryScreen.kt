@@ -17,6 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kmp.platform.openUrl
+import com.kmp.support.SupportLink
 import com.stridezen.presentation.TrackedRunUiState
 
 @Composable
@@ -66,6 +68,20 @@ fun SummaryScreen(
             letterSpacing = 2.sp,
             color = Color.White.copy(alpha = 0.3f),
             modifier = Modifier.noRippleClickable { onDiscard() }
+        )
+
+        Spacer(Modifier.height(40.dp))
+
+        // The support link is the last thing on the screen and the quietest.
+        // A run is a solitary activity; the ask is a small line at the very
+        // bottom, styled like the other secondary text rather than like a
+        // call to action.
+        Text(
+            text = "Enjoying StrideZen? Support development",
+            fontSize = 12.sp,
+            letterSpacing = 1.sp,
+            color = Color.White.copy(alpha = 0.25f),
+            modifier = Modifier.noRippleClickable { openUrl(SupportLink.url) }
         )
     }
 }

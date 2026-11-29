@@ -180,7 +180,8 @@ Apps never import from other apps. Core modules never depend on apps.
 
 ### Fine-Grained Core Modules
 
-Core modules are small and focused: `platform`, `permissions`, `data-preferences`, `ui-theme`, `model-store`. Apps only
+Core modules are small and focused: `platform`, `permissions`, `data-preferences`, `ui-theme`, `model-store`,
+`support-link`. Apps only
 pull in what they need. If a core module grows too large, split it.
 
 ### The Model Store
@@ -213,10 +214,32 @@ The Whisper models are served from Hugging Face and need no account or
 token. Their sizes and checksums are in `WhisperModels`, taken from the
 Hugging Face API, where the `lfs.oid` field is the file's SHA-256.
 
+### The Support Link
+
+Every app offers the user a way to support development. The link is the
+same everywhere, so it lives in one place:
+
+| Piece | Where | What it does |
+|---|---|---|
+| `openUrl` | `core/platform` | Opens a URL in the browser. Android `ACTION_VIEW`, iOS `UIApplication`. |
+| `isWebUrl` | `core/platform` | The rule for what may be opened: `http` and `https` only. |
+| `SupportDevCard` | `core/ui-theme` | The card, in the shared Neo style. |
+| `SupportLink` | `core/support-link` | The URL and the wording, in one place. |
+| `SupportLinkCard` | `core/support-link` | The card an app puts on its settings screen. |
+
+The URL is the `kmp.supportUrl` Gradle property rather than a constant in
+the source. It is written into a generated Kotlin file at build time, so
+the payment provider can be changed without touching code — a new build
+is not needed to move from one provider to another. Set it in
+`local.properties` to override the default for a local build.
+
+The link is a courtesy. It is never a modal, it never interrupts what the
+user is doing, and no feature is ever blocked behind a donation.
+
 ### expect/actual per Platform Concern
 
 Platform-specific implementations use the `expect`/`actual` pattern:
-- `core:platform`: `currentTimeMillis()`, `getPlatform()`, `Clock`, `Dispatcher`, `KoinInit`
+- `core:platform`: `currentTimeMillis()`, `getPlatform()`, `Clock`, `Dispatcher`, `KoinInit`, `openUrl()`
 - `core:permissions`: Record-audio permission composable
 - `core:data-preferences`: typed preferences over `multiplatform-settings`
 
@@ -256,6 +279,7 @@ depend on them across a composite-build boundary:
 | `core/data-preferences` | `com.kmp.core:data-preferences` |
 | `core/ui-theme` | `com.kmp.core:ui-theme` |
 | `core/model-store` | `com.kmp.core:model-store` |
+| `core/support-link` | `com.kmp.core:support-link` |
 | `engines/audio-engine` | `com.kmp.engine:audio-engine` |
 
 These are assigned in `settings.gradle.kts` via `gradle.beforeProject`, because
