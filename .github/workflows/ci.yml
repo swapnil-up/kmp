@@ -68,6 +68,103 @@ jobs:
       - name: Verify release builds work without signing credentials
         run: ./gradlew :app-emom:androidApp:assembleRelease --stacktrace
 
+      # The LocalScribe native build links whisper.cpp in. A missing or
+      # mismatched symbol is a runtime crash on device, not a build failure,
+      # so the shared library is checked directly.
+      - name: Verify the whisper native library is complete
+        run: |
+          set -euo pipefail
+          so=$(find app-localscribe/androidApp/build -name "libwhisper.so" \
+                 -path "*arm64-v8a*" | head -1)
+          if [ -z "$so" ]; then
+            echo "::error::libwhisper.so was not built"
+            exit 1
+          fi
+
+          # The symbol tables are captured once and matched with bash's own
+          # pattern matching rather than piped into `grep`. With `pipefail`,
+          # `grep -q` exits as soon as it finds a match, which sends SIGPIPE
+          # to the writer and makes the pipeline fail even though the symbol
+          # is present.
+          #
+          # Each `nm` call is checked separately: a failure inside a command
+          # substitution does not trigger `set -e`, so an unreadable library
+          # would otherwise look like a library with no symbols.
+          if ! exported=$(nm -D --defined-only "$so"); then
+            echo "::error::could not read the dynamic symbol table of $so"
+            exit 1
+          fi
+          if ! all=$(nm "$so"); then
+            echo "::error::could not read the symbol table of $so"
+            exit 1
+          fi
+          if ! undefined=$(nm -D --undefined-only "$so"); then
+            echo "::error::could not read the undefined symbols of $so"
+            exit 1
+          fi
+
+          # The JNI entry points the Kotlin side calls by name.
+          missing=0
+          for symbol in \
+            Java_com_localscribe_transcription_JniWhisperNative_initContextJni \
+            Java_com_localscribe_transcription_JniWhisperNative_freeContextJni \
+            Java_com_localscribe_transcription_JniWhisperNative_fullTranscribeJni \
+            Java_com_localscribe_transcription_JniWhisperNative_cancelTranscribeJni \
+            Java_com_localscribe_transcription_JniWhisperNative_getTextSegmentCountJni \
+            Java_com_localscribe_transcription_JniWhisperNative_getTextSegmentJni
+          do
+            if [[ "$exported" != *"$symbol"* ]]; then
+              echo "::error::missing JNI symbol $symbol in $so"
+              missing=1
+            fi
+          done
+
+          # The whisper implementation itself must be linked in, not left to
+          # resolve against a shared library that is not in the APK.
+          for symbol in whisper_init_from_file_with_params whisper_full whisper_free; do
+            if [[ "$all" != *"T $symbol"* ]]; then
+              echo "::error::whisper.cpp symbol $symbol is not linked into $so"
+              missing=1
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+
+          # Only the NDK's liblog may be unresolved; everything else has to be
+          # inside the library.
+          unexpected=""
+          while IFS= read -r line; do
+            case "$line" in
+              *GLIBC*|*@*|*libc.so*|*libm.so*|*libdl.so*|*liblog.so*) ;;
+              # Provided by the NDK's liblog, which every Android app links.
+              *__android_log_print*) ;;
+              "") ;;
+              *) unexpected+="$line"$'\n' ;;
+            esac
+          done <<< "$undefined"
+          if [ -n "$unexpected" ]; then
+            echo "::error::unresolved symbol(s) in $so"
+            printf '%s' "$unexpected"
+            exit 1
+          fi
+
+          # ggml and the ANEForge backend are linked statically, so they must
+          # not appear as separate entries in the APK.
+          apk=app-localscribe/androidApp/build/outputs/apk/debug/androidApp-debug.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::$apk was not built"
+            exit 1
+          fi
+          extra=$(unzip -l "$apk" \
+            | grep -E "lib/(arm64-v8a|armeabi-v7a)/lib(whisper|ggml|omp)" \
+            | grep -vcE "libwhisper\.so" || true)
+          if [ "$extra" -ne 0 ]; then
+            echo "::error::the APK contains unexpected native libraries"
+            unzip -l "$apk" | grep -E "\.so$"
+            exit 1
+          fi
+
+          echo "whisper native library is complete"
+
   ios:
     name: Compile iOS targets
     runs-on: macos-latest

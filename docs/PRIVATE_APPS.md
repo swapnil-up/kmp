@@ -66,6 +66,75 @@ single `./gradlew` invocation builds both repositories together and changes to
 > break every `import ...generated.resources.Res` in the app sources. The
 > *repository* is named `kmp-private`; only the Gradle root stays aligned.
 
+## The convention plugin comes along for free
+
+This repository's `build-logic/` directory is itself an included build
+(`includeBuild("build-logic")` in `settings.gradle.kts`). Gradle picks up
+nested included builds, so when a consumer includes this repository, the
+convention plugin resolves against **this** source:
+
+```kotlin
+// kmp-private/app-something/shared/build.gradle.kts
+plugins {
+    id("kmp.shared.convention")
+}
+```
+
+The consumer repository therefore does **not** keep its own `build-logic/`
+directory. A copy would drift from this one silently, and two included builds
+publishing the same plugin ID contend with each other.
+
+## Shared toolchain versions
+
+The versions that both repositories must agree on — Kotlin, the Android Gradle
+Plugin, Compose Multiplatform, and the Android SDK levels — live in this
+repository's `gradle.properties`:
+
+```properties
+kmp.agp=9.0.1
+kmp.kotlin=2.4.0
+kmp.composeMultiplatform=1.11.1
+kmp.android.compileSdk=36
+kmp.android.minSdk=24
+kmp.android.targetSdk=36
+```
+
+A consumer reads them from the included build rather than keeping its own
+copy:
+
+```kotlin
+// kmp-private/settings.gradle.kts
+pluginManagement {
+    plugins {
+        id("com.android.application") version versionOf("kmp.agp")
+        id("org.jetbrains.compose") version versionOf("kmp.composeMultiplatform")
+        // ...
+    }
+}
+
+gradle.beforeProject {
+    extensions.extraProperties.set(
+        "kmp.android.compileSdk",
+        sharedVersion("kmp.android.compileSdk"),
+    )
+}
+```
+
+`gradle.properties` is the carrier because it is plain text that survives
+being read from another directory. A version catalog's type-safe accessors
+(`libs.*`) are scoped to a single build and cannot cross the composite-build
+boundary, so a consumer cannot read this repository's catalog.
+
+This repository's own `gradle/libs.versions.toml` states the same six values,
+because a TOML catalog cannot interpolate a Gradle property. The build
+**fails** if the two disagree, so a version bump that misses one of them is
+caught immediately rather than surfacing later as a confusing plugin error in
+a consumer. To change a version, update both `gradle.properties` and
+`gradle/libs.versions.toml`.
+
+The consumer's own `gradle/libs.versions.toml` remains for the dependencies
+only it uses — SQLDelight, Koin, navigation, and so on.
+
 ## Adding a new shared module
 
 1. Create the module under `core/` or `engines/`.

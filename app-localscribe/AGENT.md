@@ -160,6 +160,21 @@ Wrap implementation behind interfaces.
 
 Shared code must not depend directly on whisper.cpp APIs.
 
+### The native build
+
+The JNI bridge lives in `androidApp/src/main/jni/whisper/`. Upstream whisper.cpp
+is consumed as a CMake project (`FetchContent_MakeAvailable`), not by listing
+its source files — an upstream release that adds a translation unit must not
+break this build.
+
+To change the whisper.cpp version, edit `WHISPER_CPP_TAG` in
+`androidApp/src/main/jni/whisper/CMakeLists.txt`. It is pinned to a release
+tag; a branch would let the build break without a commit here.
+
+The build produces a single `libwhisper.so` with whisper and ggml linked in
+statically. `System.loadLibrary("whisper")` still finds it — the CMake target
+name is `whisper_jni`, but the file name is `libwhisper.so`.
+
 ---
 
 ## Model Downloads

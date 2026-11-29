@@ -7,6 +7,12 @@ gradlePlugin {
         register("kmpSharedConvention") {
             id = "kmp.shared.convention"
             implementationClass = "com.kmp.convention.KmpSharedConventionPlugin"
+            // The version is what makes this plugin substitutable when the
+            // public repo is consumed as a composite build from another repo.
+            // A composite build substitutes by group:name:version, so all
+            // three must match for the substitution to happen.
+            displayName = "KMP shared convention"
+            description = "Shared configuration for Kotlin Multiplatform modules"
         }
     }
 }

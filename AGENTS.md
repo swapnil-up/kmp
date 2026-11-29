@@ -10,8 +10,12 @@ change patterns.
 - **Apps**: `app-*/shared/` (KMP lib) + `app-*/androidApp/` (Android shell) + `app-*/iosApp/`
 - **Core**: `core/*` — shared KMP libraries (platform, permissions, data-preferences, ui-theme)
 - **Engines**: `engines/*` — standalone engines used by apps
-- **Build plugin**: `build-logic/` — `kmp.shared.convention` handles boilerplate
-- **Versions**: `gradle/libs.versions.toml` — single source of truth
+- **Build plugin**: `build-logic/` — `kmp.shared.convention` handles boilerplate.
+  It is an included build, so consumer repos get it without copying it.
+- **Versions**: `gradle/libs.versions.toml` — single source of truth for
+  dependency versions. The six toolchain versions that consumer repos must
+  agree on (Kotlin, AGP, Compose Multiplatform, SDK levels) also live in
+  `gradle.properties`; the build fails if the two disagree.
 - **Template**: `template/` — blueprint for new apps
 - **Docs**: `docs/BUILDING.md`, `docs/PRIVATE_APPS.md`, `TRADEMARKS.md`
 
@@ -50,7 +54,8 @@ Then add core dependencies and features in the generated `shared/build.gradle.kt
 | Build app | `./gradlew :app-<name>:androidApp:assembleDebug` |
 | Test app | `./gradlew :app-<name>:shared:check` |
 | Test core module | `./gradlew :core:<module>:check` |
-| Update version | Edit `gradle/libs.versions.toml` |
+| Update a dependency version | Edit `gradle/libs.versions.toml` |
+| Update a toolchain version | Edit `gradle.properties` **and** `gradle/libs.versions.toml` |
 
 ## Deploy to device
 

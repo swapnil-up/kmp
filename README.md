@@ -96,8 +96,14 @@ Cross-cutting concerns are pushed down rather than repeated:
 
 - **Version catalog** — `gradle/libs.versions.toml` is the single source of
   truth for every dependency version.
+- **Toolchain versions** — `gradle.properties` holds the versions every
+  repository in the workspace must agree on (Kotlin, AGP, Compose Multiplatform,
+  the Android SDK levels). Consumer repositories read them from here through
+  the composite build instead of keeping a second copy. The build fails if the
+  catalog and `gradle.properties` disagree.
 - **Convention plugins** — `build-logic/` applies Kotlin Multiplatform, AGP's
-  Android KMP library plugin, Compose, and the iOS targets in one line.
+  Android KMP library plugin, Compose, and the iOS targets in one line. It is
+  an included build, so consumer repositories get it without copying it.
 - **expect/actual at genuine seams** — a seam earns its place only when two
   adapters actually exist behind it.
 - **Each app owns its database** — no shared schema, so one app's migrations

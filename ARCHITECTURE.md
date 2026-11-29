@@ -40,8 +40,10 @@ The `kmp.shared.convention` plugin (in `build-logic/`) bakes in:
 
 Apps just apply `id("kmp.shared.convention")` — no need to repeat these.
 
-**When you update Compose/Kotlin/AGP versions**, change them once in
-`gradle/libs.versions.toml` and every app picks them up automatically.
+`build-logic/` is itself an included build (`includeBuild("build-logic")` in
+`settings.gradle.kts`). When this repository is consumed as a composite build,
+Gradle picks up the nested included build, so a consumer applies
+`id("kmp.shared.convention")` against this source without keeping a copy.
 
 ### 3. Version Catalog as Single Source of Truth
 
@@ -52,6 +54,35 @@ All dependency versions live in `gradle/libs.versions.toml`. No hardcoded versio
 
 **When you update a dependency** (e.g. Koin 4.2.1 → 4.3.0): change the version in `libs.versions.toml`
 and every app picks it up.
+
+### 3a. Toolchain Versions Shared Across Repositories
+
+Six versions are not just "this repository's versions" — they are the versions
+every repository in the workspace must agree on, because a composite build
+compiles the shared modules and the consumer's app modules together:
+
+| Property | Meaning |
+|---|---|
+| `kmp.agp` | Android Gradle Plugin |
+| `kmp.kotlin` | Kotlin compiler |
+| `kmp.composeMultiplatform` | Compose Multiplatform |
+| `kmp.android.compileSdk` | Android compile SDK |
+| `kmp.android.minSdk` | Android minimum SDK |
+| `kmp.android.targetSdk` | Android target SDK |
+
+They live in `gradle.properties` because that file is plain text a consumer can
+read from another directory. A version catalog's type-safe accessors (`libs.*`)
+are scoped to a single build and cannot cross the composite-build boundary, so
+a consumer cannot read this repository's catalog.
+
+This repository's own `gradle/libs.versions.toml` states the same six values,
+because a TOML catalog cannot interpolate a Gradle property. The build **fails**
+if the two disagree, so a version bump that misses one of them is caught
+immediately instead of surfacing later as a confusing plugin error in a
+consumer. To change a version, update both `gradle.properties` and
+`gradle/libs.versions.toml`.
+
+See [`docs/PRIVATE_APPS.md`](docs/PRIVATE_APPS.md) for the consumer-side view.
 
 ### 4. Apps Are Thin Shells + Feature Modules
 

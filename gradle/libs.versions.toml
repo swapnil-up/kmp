@@ -1,4 +1,8 @@
 [versions]
+# The toolchain versions live in `gradle.properties` so that consumer
+# repositories (consumed as a composite build) can read the same values
+# instead of keeping a second copy that can drift. See the comment block in
+# `gradle.properties`.
 agp = "9.0.1"
 android-compileSdk = "36"
 android-minSdk = "24"
