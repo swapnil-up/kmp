@@ -166,4 +166,19 @@ class WorldTest {
 
         assertEquals(Position(1f, 2f), snapshot[entity])
     }
+
+    @Test
+    fun `the two ways of asking for a component find the same one`() {
+        // `set` works out the component's type from the instance, while
+        // `get` and `component` work it out from the type. If those two
+        // disagreed, a component would be written to one store and read
+        // from another, and the component would silently never be found.
+        val world = World()
+        val entity = world.createEntity()
+
+        world.set(entity, Position(1f, 2f))
+
+        assertEquals(world.get<Position>(entity), world.component(entity, Position::class))
+        assertEquals(Position(1f, 2f), world.get<Position>(entity))
+    }
 }
