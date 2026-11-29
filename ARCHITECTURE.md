@@ -180,8 +180,38 @@ Apps never import from other apps. Core modules never depend on apps.
 
 ### Fine-Grained Core Modules
 
-Core modules are small and focused: `platform`, `permissions`, `data-preferences`, `ui-theme`. Apps only
+Core modules are small and focused: `platform`, `permissions`, `data-preferences`, `ui-theme`, `model-store`. Apps only
 pull in what they need. If a core module grows too large, split it.
+
+### The Model Store
+
+`core/model-store` owns model files: downloading them, verifying them, keeping
+them, and reclaiming space.
+
+The module is split so that the interesting part is testable without a
+network:
+
+| Piece | Where | What it does |
+|---|---|---|
+| `ModelManifest` | `commonMain` | What a model is: its id, version, URL, size, and SHA-256. |
+| `ModelStore` | `commonMain` | The interface an app talks to. |
+| `DefaultModelStore` | `commonMain` | The download protocol: resuming, verification, LRU eviction. |
+| `Transport` | `commonMain` | How bytes are fetched. An interface, so the protocol can be tested without a network. |
+| `ModelFileSystem` | `commonMain` | Where files live. An interface, for the same reason. |
+| `ModelRegistry` | `commonMain` | Which models are cached and when they were last used. |
+| `AndroidModelFileSystem` | `androidMain` | Files under the app's private directory; free space via `StatFs`. |
+| `HttpTransport` | `androidMain` | Ranged GETs via `HttpURLConnection`. |
+| `IosModelFileSystem` | `iosMain` | Files under Documents; hashing via CommonCrypto. |
+| `IosTransport` | `iosMain` | Ranged GETs via `NSURLSession`. |
+
+A download is verified before it is published. The file is written under a
+partial name, hashed, and only then moved into place, so a corrupt or
+truncated file is never mistaken for a complete one. An interrupted download
+leaves its partial file behind, and the next attempt resumes from it.
+
+The Whisper models are served from Hugging Face and need no account or
+token. Their sizes and checksums are in `WhisperModels`, taken from the
+Hugging Face API, where the `lfs.oid` field is the file's SHA-256.
 
 ### expect/actual per Platform Concern
 
@@ -225,6 +255,7 @@ depend on them across a composite-build boundary:
 | `core/permissions` | `com.kmp.core:permissions` |
 | `core/data-preferences` | `com.kmp.core:data-preferences` |
 | `core/ui-theme` | `com.kmp.core:ui-theme` |
+| `core/model-store` | `com.kmp.core:model-store` |
 | `engines/audio-engine` | `com.kmp.engine:audio-engine` |
 
 These are assigned in `settings.gradle.kts` via `gradle.beforeProject`, because

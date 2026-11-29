@@ -185,6 +185,29 @@ Never commit model files to git.
 
 Assume users download models on first use.
 
+### Where the models come from
+
+The downloads are handled by `core/model-store`. The app does not implement
+downloading itself — `ModelManager` is a thin adapter over the shared store,
+and `StoreModelManager` is its implementation.
+
+The store:
+
+- Downloads to a partial file and only moves it into place after its SHA-256
+  matches the manifest, so a corrupt file is never mistaken for a complete
+  one.
+- Resumes an interrupted download from the partial file.
+- Verifies both the size and the checksum.
+- Evicts least-recently-used models when asked to stay within a limit.
+
+The Whisper models are served from Hugging Face and need no account or a
+token. The catalog lives in `core/model-store` (`WhisperModels`): tiny, base,
+and small, each with its size and checksum.
+
+To add a model, add it to `WhisperModels` in `core/model-store`. The size
+and SHA-256 come from the Hugging Face API, where the `lfs.oid` field is the
+file's SHA-256.
+
 ---
 
 ## Performance

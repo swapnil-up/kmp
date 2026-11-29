@@ -43,6 +43,7 @@ kotlin {
             api(projects.core.permissions)
             api(projects.core.dataPreferences)
             api(projects.core.uiTheme)
+            api(projects.core.modelStore)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

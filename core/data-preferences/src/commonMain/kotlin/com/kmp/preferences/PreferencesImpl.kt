@@ -28,6 +28,8 @@ internal class PreferencesImpl(
     override fun putFloat(key: String, value: Float) =
         settings.putFloat(key, value)
 
+    override fun contains(key: String): Boolean = settings.hasKey(key)
+
     override fun remove(key: String) = settings.remove(key)
     override fun clear() = settings.clear()
 }

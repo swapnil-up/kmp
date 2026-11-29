@@ -21,6 +21,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,11 @@ fun SettingsScreen(
     val state by vm.state.collectAsState()
 
     var selectedTheme by remember { mutableStateOf(vm.getThemeMode()) }
+
+    // Which models are on the device is a file-system lookup, so it cannot
+    // be done while composing. The view model answers when it is asked, and
+    // the answer is kept in the state so the screen updates on its own.
+    LaunchedEffect(Unit) { vm.refreshDownloadedModels() }
 
     Column(
         modifier = Modifier
@@ -142,9 +148,6 @@ fun SettingsScreen(
                     Spacer(Modifier.height(8.dp))
                 }
 
-                @Suppress("UNUSED_VARIABLE")
-                val refresh = vm.refreshKey()
-
                 WhisperModel.ALL.forEachIndexed { index, model ->
                     if (index > 0) {
                         HorizontalDivider(
@@ -153,7 +156,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    val isDownloaded = vm.isDownloaded(model)
+                    val isDownloaded = state.downloadedModels.contains(model.fileName)
                     val isDownloading = state.downloadingModel == model.fileName
 
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {

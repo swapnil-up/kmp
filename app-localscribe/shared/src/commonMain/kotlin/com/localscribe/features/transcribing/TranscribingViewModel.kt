@@ -58,18 +58,25 @@ class TranscribingViewModel(
 
     fun start(filePath: String) {
         this.filePath = filePath
-        val model = modelManager.getAvailableModels().firstOrNull { modelManager.isDownloaded(it) }
-        if (model == null) {
-            _state.update {
-                it.copy(status = TranscribingStatus.ModelMissing)
+        viewModelScope.launch {
+            // The model that is used is the smallest one that is already on
+            // the device. Downloading a larger model than necessary would
+            // waste the user's data and storage.
+            val model = modelManager.getAvailableModels()
+                .firstOrNull { modelManager.isDownloaded(it) }
+
+            if (model == null) {
+                _state.update {
+                    it.copy(status = TranscribingStatus.ModelMissing)
+                }
+                return@launch
             }
-            return
+            transcribeWithModel(model)
         }
-        transcribeWithModel(model)
     }
 
     fun downloadAndTranscribe() {
-        val model = WhisperModel.BASE
+        val model = WhisperModel.DEFAULT
         _state.update {
             it.copy(status = TranscribingStatus.DownloadingModel, statusText = "Downloading ${model.name} model\u2026", modelDownloadProgress = 0f)
         }

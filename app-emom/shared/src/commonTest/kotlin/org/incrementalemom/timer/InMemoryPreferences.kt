@@ -30,6 +30,8 @@ class InMemoryPreferences : Preferences {
 
     override fun putFloat(key: String, value: Float) { store[key] = value }
 
+    override fun contains(key: String): Boolean = store.containsKey(key)
+
     override fun remove(key: String) { store.remove(key) }
     override fun clear() { store.clear() }
 }

@@ -16,6 +16,14 @@ interface Preferences {
     fun getFloat(key: String, default: Float): Float
     fun putFloat(key: String, value: Float)
 
+    /**
+     * Whether a value is stored under [key].
+     *
+     * This is what distinguishes a stored zero from an absent value, which
+     * matters when the default and a real value happen to be equal.
+     */
+    fun contains(key: String): Boolean
+
     fun remove(key: String)
     fun clear()
 }

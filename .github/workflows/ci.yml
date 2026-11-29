@@ -42,6 +42,7 @@ jobs:
           :core:platform:testAndroidHostTest
           :core:ui-theme:testAndroidHostTest
           :core:data-preferences:testAndroidHostTest
+          :core:model-store:testAndroidHostTest
           :engines:audio-engine:testAndroidHostTest
           --stacktrace
 
@@ -165,6 +166,60 @@ jobs:
 
           echo "whisper native library is complete"
 
+      # The model catalog points at files on Hugging Face. If one of those
+      # URLs stops working, every user of the app gets a broken download, so
+      # the URLs are checked on every build. A HEAD request is enough: it
+      # confirms the file exists and reports its size without downloading
+      # it. The checksum is not checked here because that would mean
+      # downloading hundreds of megabytes on every build.
+      - name: Verify the model catalog points at files that exist
+        run: |
+          set -euo pipefail
+          catalog=core/model-store/src/commonMain/kotlin/com/kmp/modelstore/WhisperModels.kt
+
+          # Each entry in the catalog has a URL and a size. They are read
+          # out of the source rather than duplicated here, so a change to
+          # the catalog is checked without changing the check.
+          python3 - "$catalog" << 'PYEOF' > catalog.txt
+          import re, sys
+
+          source = open(sys.argv[1]).read()
+          entries = re.findall(
+              r'url = "(https://[^"]+)",\s*\n\s*sha256 = "[0-9a-f]{64}",\s*\n\s*sizeBytes = ([\d_]+),',
+              source,
+          )
+          if not entries:
+              raise SystemExit("no model entries were found in the catalog")
+          for url, size in entries:
+              print(url, size.replace("_", ""))
+          PYEOF
+
+          while read -r url size; do
+            [ -z "$url" ] && continue
+
+            # The redirect to the CDN is followed, so the size comes from the
+            # file rather than from the redirect.
+            headers=$(curl -sIL "$url" | tr -d '\r')
+            actual=$(printf '%s\n' "$headers" \
+              | awk 'BEGIN{IGNORECASE=1} /^x-linked-size:/ {print $2}' | tail -1)
+            if [ -z "$actual" ]; then
+              actual=$(printf '%s\n' "$headers" \
+                | awk 'BEGIN{IGNORECASE=1} /^content-length:/ {print $2}' | tail -1)
+            fi
+
+            if [ -z "$actual" ]; then
+              echo "::error::$url is not reachable"
+              exit 1
+            fi
+
+            if [ "$actual" != "$size" ]; then
+              echo "::error::$url is $actual bytes, but the catalog says $size"
+              exit 1
+            fi
+
+            echo "$(basename "$url"): $actual bytes"
+          done < catalog.txt
+
   ios:
     name: Compile iOS targets
     runs-on: macos-latest
@@ -186,6 +241,8 @@ jobs:
           ./gradlew
           :core:platform:compileKotlinIosArm64
           :core:platform:compileKotlinIosSimulatorArm64
+          :core:model-store:compileKotlinIosArm64
+          :core:model-store:compileKotlinIosSimulatorArm64
           :engines:audio-engine:compileKotlinIosArm64
           :engines:audio-engine:compileKotlinIosSimulatorArm64
           --stacktrace
